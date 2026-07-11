@@ -1,0 +1,2260 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Session 2 — Store Brain | Loops · Functions · Collections · OOP</title>
+<style>
+:root{
+  --bg-void:#0B0E14;
+  --bg-panel:#131826;
+  --bg-panel-2:#171E2E;
+  --bg-panel-3:#1B2233;
+  --line:#262E42;
+  --line-soft:#1C2333;
+  --text:#E9ECF3;
+  --text-dim:#93A0B8;
+  --text-faint:#5A6479;
+  --accent-intro:#8C8FF2;
+  --accent-loop:#5B8DEF;
+  --accent-fn:#F2A93B;
+  --accent-col:#33C2A0;
+  --accent-oop:#E85D75;
+  --accent-wrap:#F2C14E;
+  --danger:#FF6B6B;
+  --good:#33C2A0;
+  --accent: var(--accent-intro);
+  --font-scale:1;
+  --radius:14px;
+  --radius-sm:8px;
+  --font-display: 'Segoe UI', system-ui, -apple-system, Tahoma, Arial, sans-serif;
+  --font-body: system-ui, -apple-system, 'Segoe UI', Tahoma, Arial, sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Code', 'Fira Code', 'JetBrains Mono', Consolas, 'Courier New', monospace;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;height:100%;background:var(--bg-void);overscroll-behavior:none;}
+body{
+  font-family:var(--font-body);
+  color:var(--text);
+  font-size:calc(16px * var(--font-scale));
+  -webkit-font-smoothing:antialiased;
+  overflow:hidden;
+}
+body.lang-ar .en{display:none;}
+body.lang-en .ar{display:none;}
+
+#bg{
+  position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:
+    radial-gradient(circle at 15% 10%, rgba(91,141,239,0.10), transparent 40%),
+    radial-gradient(circle at 85% 90%, rgba(232,93,117,0.08), transparent 40%),
+    linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+  background-size:auto,auto,42px 42px,42px 42px;
+  background-color:var(--bg-void);
+}
+
+#topbar{
+  position:fixed;top:0;left:0;right:0;height:52px;z-index:50;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 18px;
+  background:rgba(11,14,20,0.82);
+  backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line-soft);
+}
+#topbar .tb-left{display:flex;align-items:center;gap:12px;min-width:0;}
+.dots{display:flex;gap:6px;flex-shrink:0;}
+.dots span{width:9px;height:9px;border-radius:50%;display:block;opacity:.55;}
+.dots span:nth-child(1){background:#FF6B6B;}
+.dots span:nth-child(2){background:#F2C14E;}
+.dots span:nth-child(3){background:#33C2A0;}
+.breadcrumb{
+  font-family:var(--font-mono);direction:ltr;
+  font-size:12.5px;color:var(--text-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  display:flex;align-items:center;gap:6px;
+}
+.breadcrumb .file{color:var(--text);font-weight:600;}
+.breadcrumb .dot-sep{color:var(--text-faint);}
+.breadcrumb .section-tag{
+  padding:2px 8px;border-radius:5px;font-size:11px;font-weight:700;letter-spacing:.03em;
+  background:color-mix(in srgb, var(--accent) 18%, transparent);
+  color:var(--accent);
+  border:1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+}
+#topbar .tb-right{display:flex;align-items:center;gap:10px;flex-shrink:0;}
+.chrome-btn{
+  appearance:none;border:1px solid var(--line);background:var(--bg-panel);color:var(--text-dim);
+  border-radius:8px;height:32px;padding:0 10px;font-family:var(--font-mono);font-size:12px;
+  display:flex;align-items:center;gap:6px;cursor:pointer;transition:.15s;
+}
+.chrome-btn:hover{color:var(--text);border-color:var(--accent);background:var(--bg-panel-2);}
+.chrome-btn:active{transform:scale(.96);}
+#fontctrl{display:flex;align-items:center;gap:2px;background:var(--bg-panel);border:1px solid var(--line);border-radius:8px;padding:3px;height:32px;}
+#fontctrl button{
+  appearance:none;border:none;background:transparent;color:var(--text-dim);width:26px;height:26px;border-radius:6px;
+  cursor:pointer;font-family:var(--font-mono);font-weight:700;font-size:13px;
+}
+#fontctrl button:hover{background:var(--bg-panel-3);color:var(--text);}
+#fontctrl .steps{display:flex;gap:3px;padding:0 4px;}
+#fontctrl .steps i{width:4px;height:4px;border-radius:50%;background:var(--line);display:block;}
+#fontctrl .steps i.on{background:var(--accent);}
+#langtoggle{display:flex;background:var(--bg-panel);border:1px solid var(--line);border-radius:8px;padding:3px;height:32px;}
+#langtoggle button{
+  appearance:none;border:none;background:transparent;color:var(--text-dim);padding:0 10px;border-radius:6px;
+  cursor:pointer;font-family:var(--font-mono);font-size:12px;font-weight:700;height:100%;
+}
+#langtoggle button.active{background:var(--accent);color:#0B0E14;}
+
+#deck{
+  position:fixed;top:52px;bottom:64px;left:0;right:0;z-index:1;
+}
+.slide{
+  position:absolute;inset:0;
+  display:none;
+  padding: clamp(16px, 3.2vh, 40px) clamp(18px, 5vw, 88px);
+  overflow-y:auto;
+  overflow-x:hidden;
+}
+.slide.active{display:block;}
+.slide-inner{
+  max-width:1180px;margin:0 auto;
+  min-height:100%;
+  display:flex;flex-direction:column;justify-content:center;
+  padding-bottom: 8px;
+}
+.slide-inner.top-align{justify-content:flex-start;padding-top:4px;}
+
+.slide::-webkit-scrollbar{width:8px;}
+.slide::-webkit-scrollbar-track{background:transparent;}
+.slide::-webkit-scrollbar-thumb{background:var(--line);border-radius:8px;}
+.slide::-webkit-scrollbar-thumb:hover{background:var(--accent);}
+
+.more-badge{
+  position:absolute;bottom:18px;left:50%;transform:translateX(-50%);
+  font-family:var(--font-mono);font-size:12px;color:var(--accent);
+  background:var(--bg-panel);border:1px solid var(--line);padding:5px 12px;border-radius:20px;
+  display:flex;align-items:center;gap:6px;pointer-events:none;opacity:0;transition:opacity .25s;
+  animation:pulseY 1.4s ease-in-out infinite;z-index:5;
+}
+.more-badge.show{opacity:1;}
+@keyframes pulseY{0%,100%{transform:translate(-50%,0);}50%{transform:translate(-50%,4px);}}
+
+#bottombar{
+  position:fixed;bottom:0;left:0;right:0;height:64px;z-index:50;
+  background:rgba(11,14,20,0.82);backdrop-filter:blur(10px);
+  border-top:1px solid var(--line-soft);
+  display:flex;align-items:center;gap:14px;padding:0 18px;
+}
+#progress-track{flex:1;height:4px;border-radius:4px;background:var(--line-soft);position:relative;overflow:hidden;}
+#progress-fill{position:absolute;top:0;bottom:0;left:0;width:0%;background:var(--accent);border-radius:4px;transition:width .3s ease, background .3s ease;}
+.nav-btn{
+  appearance:none;border:1px solid var(--line);background:var(--bg-panel);color:var(--text);
+  width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;cursor:pointer;
+  flex-shrink:0;transition:.15s;
+}
+.nav-btn:hover{border-color:var(--accent);color:var(--accent);}
+.nav-btn:disabled{opacity:.3;cursor:default;}
+.nav-btn:disabled:hover{border-color:var(--line);color:var(--text);}
+#counter{font-family:var(--font-mono);font-size:12.5px;color:var(--text-dim);direction:ltr;flex-shrink:0;min-width:64px;text-align:center;}
+#counter b{color:var(--text);}
+
+.eyebrow{
+  font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.12em;font-size:calc(12px*var(--font-scale));
+  color:var(--accent);font-weight:700;margin:0 0 10px;display:flex;align-items:center;gap:8px;
+}
+.eyebrow::before{content:'';width:18px;height:1px;background:var(--accent);display:inline-block;}
+h1.slide-title{
+  font-family:var(--font-display);font-weight:800;letter-spacing:-.01em;line-height:1.08;
+  font-size:calc(clamp(28px, 4.6vw, 58px)*var(--font-scale));margin:0 0 18px;color:var(--text);
+}
+h1.slide-title .hl{color:var(--accent);}
+h2.block-title{
+  font-family:var(--font-display);font-weight:700;font-size:calc(clamp(18px,2.1vw,26px)*var(--font-scale));
+  margin:0 0 12px;color:var(--text);display:flex;align-items:center;gap:10px;
+}
+p.lead{font-size:calc(clamp(15px,1.6vw,19px)*var(--font-scale));color:var(--text-dim);line-height:1.65;margin:0 0 14px;}
+.body-text{font-size:calc(15px*var(--font-scale));line-height:1.8;color:var(--text-dim);}
+.body-text b, .body-text strong{color:var(--text);font-weight:700;}
+.mental-image{
+  background:var(--bg-panel);border:1px solid var(--line);border-radius:var(--radius);
+  padding:16px 18px;margin:14px 0;display:flex;gap:12px;align-items:flex-start;
+}
+.mental-image .ico{font-size:22px;flex-shrink:0;}
+.mental-image .txt{font-size:calc(14.5px*var(--font-scale));color:var(--text-dim);line-height:1.7;}
+.mental-image .txt b{color:var(--accent);}
+
+.grid{display:grid;gap:14px;}
+.grid.cols-2{grid-template-columns:1fr 1fr;}
+.grid.cols-3{grid-template-columns:repeat(3,1fr);}
+.grid.cols-4{grid-template-columns:repeat(4,1fr);}
+@media (max-width:900px){.grid.cols-2,.grid.cols-3,.grid.cols-4{grid-template-columns:1fr;}}
+.card{
+  background:var(--bg-panel);border:1px solid var(--line);border-radius:var(--radius);
+  padding:18px 20px;position:relative;overflow:hidden;
+}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--accent);opacity:.85;}
+.card .card-num{font-family:var(--font-mono);color:var(--accent);font-size:12px;font-weight:700;margin-bottom:8px;display:block;}
+.card h3{margin:0 0 8px;font-size:calc(16px*var(--font-scale));font-family:var(--font-display);color:var(--text);}
+.card p{margin:0;font-size:calc(14px*var(--font-scale));color:var(--text-dim);line-height:1.65;}
+
+.code-wrap{
+  background:#0D1119;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin:14px 0;
+  direction:ltr;text-align:left;
+}
+.code-head{
+  display:flex;align-items:center;justify-content:space-between;padding:8px 14px;
+  background:var(--bg-panel-2);border-bottom:1px solid var(--line);font-family:var(--font-mono);font-size:11.5px;color:var(--text-faint);
+}
+.code-head .fname{color:var(--text-dim);}
+pre.code{
+  margin:0;padding:16px 18px;overflow-x:auto;font-family:var(--font-mono);
+  font-size:calc(13.5px*var(--font-scale));line-height:1.7;
+}
+pre.code::-webkit-scrollbar{height:8px;}
+pre.code::-webkit-scrollbar-thumb{background:var(--line);border-radius:8px;}
+.code-line{display:block;padding:0 6px;border-radius:4px;white-space:pre;}
+.code-line.hl{background:color-mix(in srgb, var(--accent) 20%, transparent);box-shadow:inset 3px 0 0 var(--accent);}
+.tok-kw{color:#C792EA;} .tok-str{color:#A8D67C;} .tok-num{color:#F2A93B;} .tok-com{color:#5A6479;font-style:italic;}
+.tok-type{color:#5B8DEF;} .tok-fn{color:#7FD0E8;} .tok-punc{color:#8A93A6;}
+
+.sim{background:var(--bg-panel);border:1px solid var(--line);border-radius:var(--radius);margin:14px 0;overflow:hidden;}
+.sim-head{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap;gap:8px;}
+.sim-head .sim-label{font-family:var(--font-mono);font-size:11.5px;color:var(--text-faint);text-transform:uppercase;letter-spacing:.08em;}
+.sim-controls{display:flex;gap:8px;}
+.sim-btn{
+  appearance:none;border:1px solid var(--line);background:var(--bg-panel-2);color:var(--text);
+  border-radius:7px;padding:6px 13px;font-family:var(--font-mono);font-size:12.5px;cursor:pointer;transition:.15s;
+  display:flex;align-items:center;gap:6px;
+}
+.sim-btn:hover{border-color:var(--accent);color:var(--accent);}
+.sim-btn:disabled{opacity:.35;cursor:default;}
+.sim-btn.primary{background:var(--accent);border-color:var(--accent);color:#0B0E14;font-weight:700;}
+.sim-btn.primary:hover{filter:brightness(1.1);color:#0B0E14;}
+.sim-body{display:grid;grid-template-columns:1.3fr 1fr;gap:0;direction:ltr;}
+@media (max-width:820px){.sim-body{grid-template-columns:1fr;}}
+.sim-code{border-inline-end:1px solid var(--line);}
+.sim-side{padding:14px 16px;display:flex;flex-direction:column;gap:12px;}
+.console{
+  background:#080A10;border:1px solid var(--line);border-radius:8px;padding:10px 12px;
+  font-family:var(--font-mono);font-size:12.5px;color:#A8D67C;min-height:90px;max-height:180px;overflow-y:auto;
+}
+.console .cline{padding:2px 0;opacity:0;animation:fadeUp .3s ease forwards;}
+.console .cline.err{color:var(--danger);}
+.console .empty{color:var(--text-faint);font-style:italic;}
+.vars-tray{display:flex;flex-wrap:wrap;gap:8px;}
+.var-chip{
+  background:var(--bg-panel-3);border:1px solid var(--line);border-radius:7px;padding:6px 10px;
+  font-family:var(--font-mono);font-size:12px;color:var(--text-dim);opacity:0;animation:fadeUp .3s ease forwards;
+}
+.var-chip b{color:var(--accent);}
+.sim-note{font-size:12px;color:var(--text-faint);line-height:1.6;font-family:var(--font-body);direction:ltr;}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
+
+.obj-card{
+  background:var(--bg-panel-3);border:1.5px solid var(--accent);border-radius:9px;padding:10px 12px;
+  font-family:var(--font-mono);font-size:12px;opacity:0;animation:popIn .35s ease forwards;min-width:150px;
+}
+@keyframes popIn{from{opacity:0;transform:scale(.9);}to{opacity:1;transform:scale(1);}}
+.obj-card .obj-name{color:var(--accent);font-weight:700;margin-bottom:6px;}
+.obj-card .obj-field{color:var(--text-dim);display:flex;justify-content:space-between;gap:10px;padding:1px 0;}
+.obj-card .obj-field b{color:var(--text);}
+
+.warn-box{
+  background:linear-gradient(180deg, color-mix(in srgb, var(--danger) 8%, var(--bg-panel)), var(--bg-panel));
+  border:1px solid color-mix(in srgb, var(--danger) 35%, var(--line));border-radius:var(--radius);padding:16px 18px;margin:0 0 16px;
+}
+.warn-box .wh{display:flex;align-items:center;gap:8px;font-family:var(--font-display);font-weight:700;color:var(--danger);margin-bottom:10px;font-size:calc(15px*var(--font-scale));}
+.warn-list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px;}
+.warn-list li{
+  display:flex;gap:10px;font-size:calc(14px*var(--font-scale));color:var(--text-dim);line-height:1.6;
+  padding-inline-start:2px;
+}
+.warn-list li::before{content:'✕';color:var(--danger);font-weight:800;flex-shrink:0;}
+.think-box{
+  background:var(--bg-panel);border:1px dashed var(--accent);border-radius:var(--radius);padding:16px 18px;
+}
+.think-box .th{display:flex;align-items:center;gap:8px;font-family:var(--font-display);font-weight:700;color:var(--accent);margin-bottom:8px;font-size:calc(15px*var(--font-scale));}
+.think-box p{margin:0;font-size:calc(14.5px*var(--font-scale));color:var(--text);line-height:1.7;}
+
+.no-solution-badge{
+  display:inline-flex;align-items:center;gap:6px;font-family:var(--font-mono);font-size:11px;font-weight:700;
+  color:var(--text-faint);border:1px solid var(--line);padding:4px 10px;border-radius:20px;margin-bottom:14px;letter-spacing:.03em;
+}
+.task-list{list-style:none;margin:0;padding:0;counter-reset:task;display:flex;flex-direction:column;gap:12px;}
+.task-list li{
+  counter-increment:task;display:flex;gap:12px;align-items:flex-start;
+  background:var(--bg-panel);border:1px solid var(--line);border-radius:10px;padding:12px 16px;
+  font-size:calc(14.5px*var(--font-scale));color:var(--text-dim);line-height:1.65;
+}
+.task-list li::before{
+  content:counter(task);flex-shrink:0;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#0B0E14;
+  display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-weight:800;font-size:12px;
+}
+
+table.deck-table{width:100%;border-collapse:collapse;margin:10px 0;}
+table.deck-table th, table.deck-table td{
+  padding:11px 14px;text-align:start;border-bottom:1px solid var(--line);font-size:calc(13.5px*var(--font-scale));
+}
+table.deck-table th{font-family:var(--font-mono);text-transform:uppercase;font-size:11px;letter-spacing:.06em;color:var(--text-faint);font-weight:700;}
+table.deck-table td{color:var(--text-dim);}
+table.deck-table tr.current td{color:var(--text);font-weight:700;}
+table.deck-table tr.current{background:color-mix(in srgb, var(--accent) 10%, transparent);}
+table.deck-table td .status-badge{
+  font-family:var(--font-mono);font-size:11px;padding:3px 9px;border-radius:12px;font-weight:700;
+}
+.status-done{background:color-mix(in srgb, var(--good) 18%, transparent);color:var(--good);}
+.status-now{background:color-mix(in srgb, var(--accent-wrap) 22%, transparent);color:var(--accent-wrap);}
+.status-next{background:var(--bg-panel-3);color:var(--text-faint);}
+
+.chip-row{display:flex;flex-wrap:wrap;gap:10px;}
+.link-chip{
+  display:flex;align-items:center;gap:8px;background:var(--bg-panel);border:1px solid var(--line);border-radius:10px;
+  padding:10px 16px;color:var(--text);text-decoration:none;font-size:13.5px;transition:.15s;font-family:var(--font-mono);
+}
+.link-chip:hover{border-color:var(--accent);color:var(--accent);}
+.divider-hero{display:flex;flex-direction:column;align-items:flex-start;gap:14px;}
+.divider-hero .big-num{font-family:var(--font-mono);font-size:clamp(50px,10vw,120px);font-weight:800;color:var(--accent);opacity:.28;line-height:1;}
+.divider-hero .topics{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;}
+.topic-pill{font-family:var(--font-mono);font-size:12px;padding:6px 12px;border-radius:20px;border:1px solid var(--line);color:var(--text-dim);}
+.progress-mini{display:flex;gap:6px;margin:18px 0 4px;}
+.progress-mini .seg{height:6px;flex:1;border-radius:4px;background:var(--line-soft);}
+.progress-mini .seg.done{background:var(--good);}
+.progress-mini .seg.now{background:var(--accent);}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start;}
+@media (max-width:900px){.two-col{grid-template-columns:1fr;}}
+.gloss-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;}
+@media (max-width:820px){.gloss-grid{grid-template-columns:1fr;}}
+.gloss-item{background:var(--bg-panel);border:1px solid var(--line);border-radius:9px;padding:12px 14px;}
+.gloss-item .term{font-family:var(--font-mono);color:var(--accent);font-weight:700;font-size:13.5px;direction:ltr;display:block;}
+.gloss-item .def{color:var(--text-dim);font-size:13px;margin-top:4px;line-height:1.6;}
+.gloss-item a{color:var(--text-faint);font-size:11px;font-family:var(--font-mono);direction:ltr;display:inline-block;margin-top:6px;}
+.checkbox-row{display:flex;align-items:flex-start;gap:12px;padding:12px 4px;border-bottom:1px solid var(--line-soft);cursor:pointer;}
+.checkbox-row .cb{
+  width:22px;height:22px;border-radius:6px;border:2px solid var(--line);flex-shrink:0;margin-top:1px;
+  display:flex;align-items:center;justify-content:center;transition:.15s;
+}
+.checkbox-row.checked .cb{background:var(--accent);border-color:var(--accent);}
+.checkbox-row.checked .cb::after{content:'✓';color:#0B0E14;font-weight:800;font-size:13px;}
+.checkbox-row .cb-text{font-size:calc(14.5px*var(--font-scale));color:var(--text-dim);line-height:1.6;}
+.checkbox-row.checked .cb-text{color:var(--text-faint);text-decoration:line-through;}
+.badge-store{
+  display:inline-flex;align-items:center;gap:8px;font-family:var(--font-mono);font-weight:700;font-size:12px;
+  background:color-mix(in srgb, var(--accent-wrap) 15%, transparent);color:var(--accent-wrap);
+  border:1px solid color-mix(in srgb, var(--accent-wrap) 40%, transparent);padding:6px 12px;border-radius:20px;
+}
+
+.reveal{opacity:0;transform:translateY(16px);}
+.slide.active .reveal{animation:revealUp .55s cubic-bezier(.2,.7,.2,1) forwards;}
+.slide.active .reveal.r1{animation-delay:.05s;}
+.slide.active .reveal.r2{animation-delay:.12s;}
+.slide.active .reveal.r3{animation-delay:.19s;}
+.slide.active .reveal.r4{animation-delay:.26s;}
+.slide.active .reveal.r5{animation-delay:.33s;}
+.slide.active .reveal.r6{animation-delay:.40s;}
+@keyframes revealUp{to{opacity:1;transform:translateY(0);}}
+@media (prefers-reduced-motion: reduce){
+  .reveal, .slide.active .reveal{animation:none !important;opacity:1 !important;transform:none !important;}
+}
+
+.infinite-tag{
+  display:inline-flex;align-items:center;gap:6px;background:color-mix(in srgb, var(--danger) 18%, transparent);
+  color:var(--danger);border:1px solid color-mix(in srgb, var(--danger) 45%, transparent);
+  font-family:var(--font-mono);font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px;margin-bottom:10px;
+}
+
+::selection{background:var(--accent);color:#0B0E14;}
+@media (max-width:600px){
+  .grid.cols-2,.grid.cols-3,.grid.cols-4{grid-template-columns:1fr;}
+  #topbar{padding:0 10px;}
+  .breadcrumb{font-size:11px;}
+}
+</style>
+</head>
+<body class="lang-ar">
+<div id="bg"></div>
+
+<div id="topbar">
+  <div class="tb-left">
+    <div class="dots"><span></span><span></span><span></span></div>
+    <div class="breadcrumb">
+      <span class="file">store_brain.dart</span>
+      <span class="dot-sep">·</span>
+      <span class="section-tag" id="section-tag">Intro</span>
+    </div>
+  </div>
+  <div class="tb-right">
+    <div id="fontctrl" title="Font size">
+      <button id="font-dec">A−</button>
+      <div class="steps"><i data-s="0"></i><i data-s="1"></i><i data-s="2" class="on"></i><i data-s="3"></i><i data-s="4"></i></div>
+      <button id="font-inc">A+</button>
+    </div>
+    <div id="langtoggle">
+      <button id="lang-ar" class="active">AR</button>
+      <button id="lang-en">EN</button>
+    </div>
+    <button class="chrome-btn" id="fullscreen-btn" title="Fullscreen (F)">⛶</button>
+  </div>
+</div>
+
+<div id="deck"></div>
+
+<div id="bottombar">
+  <button class="nav-btn" id="prev-btn" aria-label="Previous">‹</button>
+  <div id="progress-track"><div id="progress-fill"></div></div>
+  <div id="counter"><b id="cur-n">01</b> / <span id="tot-n">00</span></div>
+  <button class="nav-btn" id="next-btn" aria-label="Next">›</button>
+</div>
+
+<script>
+/* =====================================================================
+   HELPERS
+===================================================================== */
+const ACCENTS = {
+  intro:'--accent-intro', loops:'--accent-loop', functions:'--accent-fn',
+  collections:'--accent-col', oop:'--accent-oop', wrap:'--accent-wrap'
+};
+const SECTION_LABEL = {
+  intro:{ar:'مقدمة',en:'Intro'}, loops:{ar:'Loops',en:'Loops'},
+  functions:{ar:'Functions',en:'Functions'}, collections:{ar:'Collections',en:'Collections'},
+  oop:{ar:'OOP · Part 1',en:'OOP · Part 1'}, wrap:{ar:'ختام',en:'Wrap-up'}
+};
+function esc(s){ return String(s===undefined||s===null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function bi(field, tag='span', cls=''){
+  if(!field) return '';
+  return `<${tag} class="ar ${cls}">${field.ar}</${tag}><${tag} class="en ${cls}">${field.en}</${tag}>`;
+}
+function biRaw(field){ if(!field) return ''; return {ar:field.ar, en:field.en}; }
+let UID = 0;
+function nextId(prefix){ return prefix + (UID++); }
+
+/* ---- lightweight Dart syntax highlighter ---- */
+const DART_KEYWORDS = ['void','var','final','const','int','double','String','bool','List','Map','class','required','return','if','else','for','while','do','in','break','continue','new','this','true','false','null'];
+function highlightDartLine(line){
+  let out = '';
+  let i = 0;
+  const n = line.length;
+  while(i < n){
+    const rest = line.slice(i);
+    // comment
+    let m = rest.match(/^\/\/.*/);
+    if(m){ out += `<span class="tok-com">${esc(m[0])}</span>`; i += m[0].length; continue; }
+    // string
+    m = rest.match(/^'(?:[^'\\]|\\.)*'/) || rest.match(/^"(?:[^"\\]|\\.)*"/);
+    if(m){ out += `<span class="tok-str">${esc(m[0])}</span>`; i += m[0].length; continue; }
+    // number
+    m = rest.match(/^\b\d+(\.\d+)?\b/);
+    if(m){ out += `<span class="tok-num">${esc(m[0])}</span>`; i += m[0].length; continue; }
+    // word (keyword / type / identifier)
+    m = rest.match(/^[A-Za-z_][A-Za-z0-9_]*/);
+    if(m){
+      const w = m[0];
+      if(DART_KEYWORDS.includes(w)){
+        out += `<span class="tok-kw">${esc(w)}</span>`;
+      } else if(/^[A-Z]/.test(w)){
+        out += `<span class="tok-type">${esc(w)}</span>`;
+      } else if(rest.slice(w.length).match(/^\s*\(/)){
+        out += `<span class="tok-fn">${esc(w)}</span>`;
+      } else {
+        out += esc(w);
+      }
+      i += w.length; continue;
+    }
+    // punctuation / whitespace / other
+    out += esc(rest[0]);
+    i += 1;
+  }
+  return out;
+}
+function codeBlock(code, opts={}){
+  const lines = code.replace(/^\n/,'').replace(/\n$/,'').split('\n');
+  const id = opts.id || nextId('code');
+  const rows = lines.map((l,idx)=>`<span class="code-line" data-ln="${idx+1}" id="${id}-l${idx+1}">${highlightDartLine(l) || '&nbsp;'}</span>`).join('\n');
+  return { id, html: `<pre class="code" id="${id}">${rows}</pre>`, lineCount: lines.length };
+}
+function codeWrap(code, fname='main.dart', opts={}){
+  const cb = codeBlock(code, opts);
+  return {
+    id: cb.id, lineCount: cb.lineCount,
+    html: `<div class="code-wrap"><div class="code-head"><span class="fname">${esc(fname)}</span><span>dart</span></div>${cb.html}</div>`
+  };
+}
+
+/* =====================================================================
+   SIMULATION WIDGET: codeStepper
+   config: { code, fname, steps:[{line, out?, err?, vars?:{k:v}, obj?:{name,fields:{}}}], note:{ar,en} }
+===================================================================== */
+function simCodeStepper(cfg){
+  const simId = nextId('sim');
+  const cb = codeBlock(cfg.code, {});
+  const totalSteps = cfg.steps.length;
+  const noteHtml = cfg.note ? `<div class="sim-note">${bi(cfg.note)}</div>` : '';
+  const html = `
+  <div class="sim" id="${simId}">
+    <div class="sim-head">
+      <span class="sim-label">▶ <span class="ar">تتبّع التنفيذ خطوة بخطوة</span><span class="en">Step-through trace</span></span>
+      <div class="sim-controls">
+        <button class="sim-btn" data-act="reset">⟲ <span class="ar">إعادة</span><span class="en">Reset</span></button>
+        <button class="sim-btn primary" data-act="next">▶ <span class="ar">الخطوة الجاية</span><span class="en">Next step</span></button>
+      </div>
+    </div>
+    <div class="sim-body">
+      <div class="sim-code"><div class="code-wrap" style="margin:0;border:none;border-radius:0;">
+        <div class="code-head"><span class="fname">${esc(cfg.fname||'main.dart')}</span><span id="${simId}-step">0 / ${totalSteps}</span></div>
+        ${cb.html}
+      </div></div>
+      <div class="sim-side">
+        <div>
+          <div class="sim-label" style="margin-bottom:6px;">Console</div>
+          <div class="console" id="${simId}-console"><span class="empty">$ dart run store_brain.dart</span></div>
+        </div>
+        <div>
+          <div class="sim-label" style="margin-bottom:6px;">Variables</div>
+          <div class="vars-tray" id="${simId}-vars"></div>
+        </div>
+        ${noteHtml}
+      </div>
+    </div>
+  </div>`;
+  return { html, init(root){
+    const el = root.querySelector('#'+simId);
+    const codeEl = el.querySelector('.code-wrap pre.code');
+    const consoleEl = el.querySelector('#'+simId+'-console');
+    const varsEl = el.querySelector('#'+simId+'-vars');
+    const stepLbl = el.querySelector('#'+simId+'-step');
+    const nextBtn = el.querySelector('[data-act="next"]');
+    const resetBtn = el.querySelector('[data-act="reset"]');
+    let idx = 0;
+    const varState = {};
+    function render(){
+      codeEl.querySelectorAll('.code-line').forEach(l=>l.classList.remove('hl'));
+      stepLbl.textContent = idx + ' / ' + totalSteps;
+      nextBtn.disabled = idx >= totalSteps;
+      nextBtn.querySelector('.ar').textContent = idx===0 ? 'ابدأ التنفيذ' : (idx>=totalSteps ? 'انتهى' : 'الخطوة الجاية');
+      nextBtn.querySelector('.en').textContent = idx===0 ? 'Start' : (idx>=totalSteps ? 'Done' : 'Next step');
+    }
+    function applyStep(s){
+      if(s.line){ const ln = codeEl.querySelector('[data-ln="'+s.line+'"]'); if(ln) { ln.classList.add('hl'); if(typeof ln.scrollIntoView === 'function'){ try{ ln.scrollIntoView({block:'nearest'}); }catch(e){} } } }
+      if(s.out !== undefined){
+        if(consoleEl.querySelector('.empty')) consoleEl.innerHTML='';
+        const line = document.createElement('div');
+        line.className = 'cline' + (s.err?' err':'');
+        line.textContent = (s.err ? '⚠ ' : '› ') + s.out;
+        consoleEl.appendChild(line);
+        consoleEl.scrollTop = consoleEl.scrollHeight;
+      }
+      if(s.vars){
+        Object.assign(varState, s.vars);
+        varsEl.innerHTML = Object.entries(varState).map(([k,v])=>`<span class="var-chip"><b>${esc(k)}</b> = ${esc(v)}</span>`).join('');
+      }
+      if(s.obj){
+        if(consoleEl.querySelector('.empty')) consoleEl.innerHTML='';
+        const card = document.createElement('div');
+        card.className = 'obj-card';
+        card.innerHTML = `<div class="obj-name">${esc(s.obj.name)}</div>` +
+          Object.entries(s.obj.fields).map(([k,v])=>`<div class="obj-field"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('');
+        varsEl.appendChild(card);
+      }
+    }
+    nextBtn.addEventListener('click', ()=>{
+      if(idx >= totalSteps) return;
+      applyStep(cfg.steps[idx]);
+      idx++;
+      render();
+    });
+    resetBtn.addEventListener('click', ()=>{
+      idx = 0;
+      Object.keys(varState).forEach(k=>delete varState[k]);
+      varsEl.innerHTML='';
+      consoleEl.innerHTML = '<span class="empty">$ dart run store_brain.dart</span>';
+      render();
+    });
+    render();
+  }};
+}
+
+/* =====================================================================
+   SIMULATION WIDGET: compareToggle (before/after, with optional grow demo)
+   config: { leftLabel, rightLabel, leftCode, rightCode, fname, note, grow:{items:[...], startCount} }
+===================================================================== */
+function simCompareToggle(cfg){
+  const simId = nextId('cmp');
+  const cbL = codeBlock(cfg.leftCode, {});
+  const cbR = codeBlock(cfg.rightCode, {});
+  const growHtml = cfg.grow ? `<button class="sim-btn" data-act="grow">+ <span class="ar">ضيف منتج</span><span class="en">Add product</span></button>` : '';
+  const html = `
+  <div class="sim" id="${simId}">
+    <div class="sim-head">
+      <span class="sim-label"><span class="ar">قارن الطريقتين</span><span class="en">Compare approaches</span></span>
+      <div class="sim-controls">
+        <button class="sim-btn" data-act="left">${cfg.leftLabel}</button>
+        <button class="sim-btn primary" data-act="right">${cfg.rightLabel}</button>
+        ${growHtml}
+      </div>
+    </div>
+    <div class="sim-body" style="grid-template-columns:1fr;">
+      <div class="sim-code">
+        <div class="code-wrap" style="margin:0;border:none;border-radius:0;">
+          <div class="code-head"><span class="fname">${esc(cfg.fname||'main.dart')}</span><span id="${simId}-tag">${cfg.rightLabel.replace(/<[^>]*>/g,'')}</span></div>
+          <div id="${simId}-left" style="display:none;">${cbL.html}</div>
+          <div id="${simId}-right">${cbR.html}</div>
+        </div>
+      </div>
+    </div>
+    <div class="sim-side" style="padding-top:0;">${cfg.note?`<div class="sim-note">${bi(cfg.note)}</div>`:''}${cfg.grow?`<div class="sim-note" id="${simId}-grow-note"></div>`:''}</div>
+  </div>`;
+  return { html, init(root){
+    const el = root.querySelector('#'+simId);
+    const leftBtn = el.querySelector('[data-act="left"]');
+    const rightBtn = el.querySelector('[data-act="right"]');
+    const growBtn = el.querySelector('[data-act="grow"]');
+    const leftPane = el.querySelector('#'+simId+'-left');
+    const rightPane = el.querySelector('#'+simId+'-right');
+    const tag = el.querySelector('#'+simId+'-tag');
+    leftBtn.addEventListener('click', ()=>{
+      leftPane.style.display='block'; rightPane.style.display='none';
+      leftBtn.classList.add('primary'); rightBtn.classList.remove('primary');
+      tag.textContent = leftBtn.textContent.trim();
+    });
+    rightBtn.addEventListener('click', ()=>{
+      rightPane.style.display='block'; leftPane.style.display='none';
+      rightBtn.classList.add('primary'); leftBtn.classList.remove('primary');
+      tag.textContent = rightBtn.textContent.trim();
+    });
+    if(growBtn && cfg.grow){
+      let count = cfg.grow.startCount;
+      const noteEl = el.querySelector('#'+simId+'-grow-note');
+      function upd(){
+        noteEl.innerHTML = `<span class="ar">لو ضفنا منتج، الحل اللي بيستخدم Loop هيطبع <b style="color:var(--accent)">${count}</b> سطر تلقائيًا. الحل اليدوي محتاج تضيف سطر print بنفسك.</span><span class="en">If we add a product, the loop-based version auto-prints <b style="color:var(--accent)">${count}</b> lines. The manual version needs a new print line by hand.</span>`;
+      }
+      upd();
+      growBtn.addEventListener('click', ()=>{ count++; upd(); rightBtn.click(); });
+    }
+  }};
+}
+
+/* =====================================================================
+   SIMULATION WIDGET: paramSlots — positional vs named binding
+===================================================================== */
+function simParamSlots(cfg){
+  // cfg: { params:[{name,type}], calls:[{label, args:[val,...] or {name:val}, correct:bool, note:{ar,en}}] }
+  const simId = nextId('slot');
+  const btns = cfg.calls.map((c,i)=>`<button class="sim-btn ${i===0?'primary':''}" data-idx="${i}">${c.label}</button>`).join('');
+  const slotsHtml = cfg.params.map(p=>`<div class="var-chip" data-slot="${p.name}" style="opacity:1;"><b>${esc(p.name)}</b> <span style="color:var(--text-faint)">(${esc(p.type)})</span> = <span data-val>—</span></div>`).join('');
+  const html = `
+  <div class="sim" id="${simId}">
+    <div class="sim-head">
+      <span class="sim-label"><span class="ar">جرّب طرق النداء</span><span class="en">Try different calls</span></span>
+      <div class="sim-controls">${btns}</div>
+    </div>
+    <div class="sim-side" style="padding:16px;">
+      <div class="vars-tray">${slotsHtml}</div>
+      <div class="sim-note" id="${simId}-result"></div>
+    </div>
+  </div>`;
+  return { html, init(root){
+    const el = root.querySelector('#'+simId);
+    const buttons = el.querySelectorAll('[data-idx]');
+    const resultEl = el.querySelector('#'+simId+'-result');
+    function apply(i){
+      const c = cfg.calls[i];
+      buttons.forEach(b=>b.classList.remove('primary'));
+      el.querySelector(`[data-idx="${i}"]`).classList.add('primary');
+      let vals = {};
+      if(Array.isArray(c.args)){
+        cfg.params.forEach((p,idx)=>vals[p.name]=c.args[idx]);
+      } else {
+        vals = c.args;
+      }
+      cfg.params.forEach(p=>{
+        const chip = el.querySelector(`[data-slot="${p.name}"]`);
+        chip.querySelector('[data-val]').textContent = vals[p.name]!==undefined ? vals[p.name] : '—';
+        chip.style.borderColor = c.correct===false ? 'var(--danger)' : 'var(--good)';
+      });
+      resultEl.innerHTML = bi(c.note);
+      resultEl.style.color = c.correct===false ? 'var(--danger)' : 'var(--good)';
+    }
+    buttons.forEach(b=>b.addEventListener('click', ()=>apply(+b.dataset.idx)));
+    apply(0);
+  }};
+}
+
+/* =====================================================================
+   RENDER HELPERS FOR SLIDE KINDS
+===================================================================== */
+function wrap(sectionKey, innerHtml, opts={}){
+  return { section: sectionKey, html: innerHtml, topAlign: !!opts.topAlign };
+}
+
+function renderCover(s){
+  return `
+  <div class="slide-inner">
+    <div class="reveal r1 eyebrow">${bi(s.eyebrow)}</div>
+    <h1 class="slide-title reveal r2">${bi(s.title)}</h1>
+    <p class="lead reveal r3">${bi(s.lead)}</p>
+    <div class="reveal r4" style="margin-top:8px;">
+      <span class="badge-store">◆ Store Brain — v2</span>
+    </div>
+    <div class="grid cols-3 reveal r5" style="margin-top:26px;">
+      ${s.cards.map((c,i)=>`<div class="card"><span class="card-num">${String(i+1).padStart(2,'0')}</span><h3>${bi(c.t)}</h3><p>${bi(c.d)}</p></div>`).join('')}
+    </div>
+  </div>`;
+}
+
+function renderRecap(s){
+  return `
+  <div class="slide-inner">
+    <div class="reveal r1 eyebrow">${bi(s.eyebrow)}</div>
+    <h1 class="slide-title reveal r2">${bi(s.title)}</h1>
+    <p class="lead reveal r3">${bi(s.lead)}</p>
+    <div class="grid cols-2 reveal r4">
+      ${s.items.map(it=>`<div class="card"><h3>${bi(it.t)}</h3>${it.d?`<p>${bi(it.d)}</p>`:''}</div>`).join('')}
+    </div>
+    <div class="think-box reveal r5" style="margin-top:18px;">
+      <div class="th">💬 <span class="ar">قبل ما نكمل</span><span class="en">Before we continue</span></div>
+      <p>${bi(s.prompt)}</p>
+    </div>
+  </div>`;
+}
+
+function renderIntro(s){
+  return `
+  <div class="slide-inner">
+    <div class="reveal r1 eyebrow">${bi(s.eyebrow)}</div>
+    <h1 class="slide-title reveal r2">${bi(s.title)}</h1>
+    <p class="lead reveal r3">${bi(s.lead)}</p>
+    <div class="chip-row reveal r4">
+      ${s.links.map(l=>`<a class="link-chip" href="${l.url}" target="_blank" rel="noopener">${l.icon} ${esc(l.label)}</a>`).join('')}
+    </div>
+  </div>`;
+}
+
+function renderRoadmap(s){
+  const rows = s.sessions.map(sess=>{
+    const cls = sess.status==='now' ? 'current' : '';
+    const badge = sess.status==='done' ? `<span class="status-badge status-done">✓ <span class="ar">تم</span><span class="en">Done</span></span>`
+      : sess.status==='now' ? `<span class="status-badge status-now">◉ <span class="ar">إحنا هنا</span><span class="en">Now</span></span>`
+      : `<span class="status-badge status-next"><span class="ar">جاي</span><span class="en">Next</span></span>`;
+    return `<tr class="${cls}"><td style="font-family:var(--font-mono);">${sess.n}</td><td>${bi(sess.title)}</td><td>${badge}</td></tr>`;
+  }).join('');
+  return `
+  <div class="slide-inner top-align">
+    <div class="reveal r1 eyebrow">${bi(s.eyebrow)}</div>
+    <h1 class="slide-title reveal r2" style="font-size:calc(clamp(24px,3.4vw,40px)*var(--font-scale));">${bi(s.title)}</h1>
+    <div class="reveal r3" style="overflow-x:auto;">
+      <table class="deck-table"><thead><tr><th>#</th><th><span class="ar">السيشن</span><span class="en">Session</span></th><th><span class="ar">الحالة</span><span class="en">Status</span></th></tr></thead>
+      <tbody>${rows}</tbody></table>
+    </div>
+    <p class="body-text reveal r4" style="margin-top:14px;">${bi(s.footnote)}</p>
+  </div>`;
+}
+
+function renderAgenda(s){
+  const rows = s.blocks.map(b=>`<div class="card"><span class="card-num" style="font-family:var(--font-mono);">${b.time}</span><h3>${bi(b.t)}</h3></div>`).join('');
+  return `
+  <div class="slide-inner">
+    <div class="reveal r1 eyebrow">${bi(s.eyebrow)}</div>
+    <h1 class="slide-title reveal r2" style="font-size:calc(clamp(24px,3.4vw,40px)*var(--font-scale));">${bi(s.title)}</h1>
+    <div class="grid cols-2 reveal r3">${rows}</div>
+  </div>`;
+}
+
+function renderGoals(s){
+  return `
+  <div class="slide-inner">
+    <div class="reveal r1 eyebrow">${bi(s.eyebrow)}</div>
+    <h1 class="slide-title reveal r2">${bi(s.title)}</h1>
+    <ul class="task-list reveal r3">${s.goals.map(g=>`<li>${bi(g)}</li>`).join('')}</ul>
+    <div class="mental-image reveal r4" style="margin-top:18px;">
+      <span class="ico">🧠</span>
+      <div class="txt"><b><span class="ar">ناتج النهاردة: </span><span class="en">Today's output: </span></b>${bi(s.output)}</div>
+    </div>
+  </div>`;
+}
+
+function renderDivider(s){
+  return `
+  <div class="slide-inner">
+    <div class="divider-hero">
+      <div class="reveal r1 big-num">${s.num}</div>
+      <div class="reveal r2 eyebrow">${bi(s.eyebrow)}</div>
+      <h1 class="slide-title reveal r3">${bi(s.title)}</h1>
+      <p class="lead reveal r4">${bi(s.lead)}</p>
+      <div class="topics reveal r5">${s.topics.map(t=>`<span class="topic-pill">${esc(t)}</span>`).join('')}</div>
+    </div>
+  </div>`;
+}
+
+function renderConcept(s){
+  const sim = s.sim ? s.sim() : null;
+  return { html: `
+  <div class="slide-inner top-align">
+    <div class="reveal r1 eyebrow">${bi(s.eyebrow)}</div>
+    <h1 class="slide-title reveal r2">${bi(s.title)}</h1>
+    <div class="body-text reveal r3">${bi(s.body)}</div>
+    ${s.mental ? `<div class="mental-image reveal r4"><span class="ico">${s.mental.ico}</span><div class="txt">${bi(s.mental.text)}</div></div>` : ''}
+    ${sim ? `<div class="reveal r5">${sim.html}</div>` : ''}
+  </div>`, simInit: sim ? sim.init : null };
+}
+
+function renderExample(s){
+  const sim = s.sim ? s.sim() : null;
+  return { html: `
+  <div class="slide-inner top-align">
+    <div class="reveal r1 eyebrow">${bi(s.eyebrow)}</div>
+    <h1 class="slide-title reveal r2" style="font-size:calc(clamp(22px,3vw,36px)*var(--font-scale));">${bi(s.title)}</h1>
+    ${s.body ? `<div class="body-text reveal r3">${bi(s.body)}</div>` : ''}
+    ${sim ? `<div class="reveal r4">${sim.html}</div>` : (s.code ? `<div class="reveal r4">${codeWrap(s.code, s.fname||'main.dart').html}</div>` : '')}
+    ${s.note ? `<div class="body-text reveal r5" style="margin-top:10px;">${bi(s.note)}</div>` : ''}
+  </div>`, simInit: sim ? sim.init : null };
+}
+
+function renderWarn(s){
+  return `
+  <div class="slide-inner top-align">
+    <div class="reveal r1 eyebrow">${bi(s.eyebrow)}</div>
+    <h1 class="slide-title reveal r2" style="font-size:calc(clamp(22px,3vw,36px)*var(--font-scale));">${bi(s.title)}</h1>
+    <div class="warn-box reveal r3">
+      <div class="wh">⚠ <span class="ar">أخطاء شائعة</span><span class="en">Common mistakes</span></div>
+      <ul class="warn-list">${s.mistakes.map(m=>`<li>${bi(m)}</li>`).join('')}</ul>
+    </div>
+    <div class="think-box reveal r4">
+      <div class="th">💬 <span class="ar">سؤال للنقاش</span><span class="en">Think about it</span></div>
+      <p>${bi(s.question)}</p>
+    </div>
+  </div>`;
+}
+
+function renderExercise(s){
+  return `
+  <div class="slide-inner top-align">
+    <div class="reveal r1 eyebrow">${bi(s.eyebrow)}</div>
+    <h1 class="slide-title reveal r2" style="font-size:calc(clamp(22px,3vw,36px)*var(--font-scale));">${bi(s.title)}</h1>
+    <div class="no-solution-badge reveal r3">🔒 <span class="ar">بدون حل — تمرين منفرد</span><span class="en">No solution — independent practice</span></div>
+    <ol class="task-list reveal r4">${s.tasks.map(t=>`<li>${bi(t)}</li>`).join('')}</ol>
+  </div>`;
+}
+
+function renderSteps(s){
+  return `
+  <div class="slide-inner top-align">
+    <div class="reveal r1 eyebrow">${bi(s.eyebrow)}</div>
+    <h1 class="slide-title reveal r2" style="font-size:calc(clamp(22px,3vw,36px)*var(--font-scale));">${bi(s.title)}</h1>
+    <p class="lead reveal r3">${bi(s.lead)}</p>
+    <ol class="task-list reveal r4">${s.steps.map(t=>`<li>${bi(t)}</li>`).join('')}</ol>
+  </div>`;
+}
+
+function renderCode(s){
+  const cw = codeWrap(s.code, s.fname||'store_brain.dart');
+  return `
+  <div class="slide-inner top-align">
+    <div class="reveal r1 eyebrow">${bi(s.eyebrow)}</div>
+    <h1 class="slide-title reveal r2" style="font-size:calc(clamp(22px,3vw,36px)*var(--font-scale));">${bi(s.title)}</h1>
+    ${s.note ? `<div class="body-text reveal r3">${bi(s.note)}</div>` : ''}
+    <div class="reveal r4">${cw.html}</div>
+  </div>`;
+}
+
+function renderDebug(s){
+  return `
+  <div class="slide-inner top-align">
+    <div class="reveal r1 eyebrow">${bi(s.eyebrow)}</div>
+    <h1 class="slide-title reveal r2" style="font-size:calc(clamp(22px,3vw,36px)*var(--font-scale));">${bi(s.title)}</h1>
+    ${s.infinite ? `<div class="infinite-tag reveal r3">⚠ <span class="ar">تحذير: احتمال Infinite Loop</span><span class="en">Warning: possible infinite loop</span></div>` : ''}
+    <div class="reveal r3">${codeWrap(s.code, s.fname||'main.dart').html}</div>
+    <div class="think-box reveal r4">
+      <div class="th">🔍 <span class="ar">لقّط الغلط</span><span class="en">Spot the bug</span></div>
+      <p>${bi(s.prompt)}</p>
+    </div>
+  </div>`;
+}
+
+function renderHomework(s){
+  return `
+  <div class="slide-inner top-align">
+    <div class="reveal r1 eyebrow">${bi(s.eyebrow)}</div>
+    <h1 class="slide-title reveal r2">${bi(s.title)}</h1>
+    <p class="lead reveal r3">${bi(s.lead)}</p>
+    <div class="no-solution-badge reveal r4">🔒 <span class="ar">بدون حلول</span><span class="en">No solutions</span></div>
+    <ol class="task-list reveal r5">${s.tasks.map(t=>`<li>${bi(t)}</li>`).join('')}</ol>
+  </div>`;
+}
+
+function renderChecklist(s){
+  return { html: `
+  <div class="slide-inner top-align">
+    <div class="reveal r1 eyebrow">${bi(s.eyebrow)}</div>
+    <h1 class="slide-title reveal r2">${bi(s.title)}</h1>
+    <p class="lead reveal r3">${bi(s.lead)}</p>
+    <div class="reveal r4" id="checklist-box">
+      ${s.items.map((it,i)=>`<div class="checkbox-row" data-i="${i}"><div class="cb"></div><div class="cb-text">${bi(it)}</div></div>`).join('')}
+    </div>
+  </div>`, simInit(root){
+    root.querySelectorAll('#checklist-box .checkbox-row').forEach(row=>{
+      row.addEventListener('click', ()=>row.classList.toggle('checked'));
+    });
+  }};
+}
+
+function renderSummary(s){
+  return `
+  <div class="slide-inner top-align">
+    <div class="reveal r1 eyebrow">${bi(s.eyebrow)}</div>
+    <h1 class="slide-title reveal r2">${bi(s.title)}</h1>
+    <div class="grid cols-2 reveal r3">
+      ${s.groups.map(g=>`<div class="card" style="--accent:var(${ACCENTS[g.key]})"><h3>${bi(g.t)}</h3><p>${bi(g.d)}</p></div>`).join('')}
+    </div>
+    <div class="mental-image reveal r4" style="margin-top:16px;">
+      <span class="ico">🏗️</span><div class="txt">${bi(s.note)}</div>
+    </div>
+  </div>`;
+}
+
+function renderGlossary(s){
+  return `
+  <div class="slide-inner top-align">
+    <div class="reveal r1 eyebrow">${bi(s.eyebrow)}</div>
+    <h1 class="slide-title reveal r2" style="font-size:calc(clamp(22px,3vw,36px)*var(--font-scale));">${bi(s.title)}</h1>
+    <div class="gloss-grid reveal r3">
+      ${s.terms.map(t=>`<div class="gloss-item"><span class="term">${esc(t.term)}</span><div class="def">${bi(t.def)}</div>${t.url?`<a href="${t.url}" target="_blank" rel="noopener">${t.url.replace('https://','')}</a>`:''}</div>`).join('')}
+    </div>
+  </div>`;
+}
+
+function renderRefs(s){
+  return `
+  <div class="slide-inner">
+    <div class="reveal r1 eyebrow">${bi(s.eyebrow)}</div>
+    <h1 class="slide-title reveal r2">${bi(s.title)}</h1>
+    <div class="chip-row reveal r3">${s.links.map(l=>`<a class="link-chip" href="${l.url}" target="_blank" rel="noopener">🔗 ${esc(l.label)}</a>`).join('')}</div>
+    <div class="think-box reveal r4" style="margin-top:18px;"><p>${bi(s.note)}</p></div>
+  </div>`;
+}
+
+/* =====================================================================
+   RENDER DISPATCH
+===================================================================== */
+const RENDERERS = {
+  cover: renderCover, recap: renderRecap, intro: renderIntro, roadmap: renderRoadmap,
+  agenda: renderAgenda, goals: renderGoals, divider: renderDivider, concept: renderConcept,
+  example: renderExample, warn: renderWarn, exercise: renderExercise, steps: renderSteps,
+  code: renderCode, debug: renderDebug, homework: renderHomework, checklist: renderChecklist,
+  summary: renderSummary, glossary: renderGlossary, refs: renderRefs, think: renderThink
+};
+
+function renderThink(s){
+  return `
+  <div class="slide-inner">
+    <div class="reveal r1 eyebrow">${bi(s.eyebrow)}</div>
+    <h1 class="slide-title reveal r2">${bi(s.title)}</h1>
+    ${s.body ? `<div class="body-text reveal r3">${bi(s.body)}</div>` : ''}
+    <div class="think-box reveal r4" style="margin-top:14px;">
+      <div class="th">💬 <span class="ar">سؤال للنقاش</span><span class="en">Think about it</span></div>
+      <p>${bi(s.question)}</p>
+    </div>
+  </div>`;
+}
+
+function buildSlideEl(s, index){
+  const sec = document.createElement('section');
+  sec.className = 'slide';
+  sec.dataset.index = index;
+  sec.dataset.section = s.section;
+  const fn = RENDERERS[s.kind];
+  const result = fn(s);
+  let simInit = null;
+  if(typeof result === 'string'){
+    sec.innerHTML = result;
+  } else {
+    sec.innerHTML = result.html;
+    simInit = result.simInit || null;
+  }
+  const badge = document.createElement('div');
+  badge.className = 'more-badge';
+  badge.innerHTML = '<span class="ar">فيه المزيد بالأسفل</span><span class="en">More below</span> ▾';
+  sec.appendChild(badge);
+  sec._simInit = simInit;
+  return sec;
+}
+
+/* =====================================================================
+   ENGINE
+===================================================================== */
+let CUR = 0;
+let SLIDE_ELS = [];
+
+function currentAccentVar(){
+  const s = SLIDES[CUR];
+  return ACCENTS[s.section] || '--accent-intro';
+}
+
+function updateChrome(){
+  const s = SLIDES[CUR];
+  document.documentElement.style.setProperty('--accent', `var(${ACCENTS[s.section]})`);
+  const tag = document.getElementById('section-tag');
+  const label = SECTION_LABEL[s.section] || {ar:'',en:''};
+  tag.querySelector ? null : null;
+  tag.innerHTML = `<span class="ar">${label.ar}</span><span class="en">${label.en}</span>`;
+  document.getElementById('cur-n').textContent = String(CUR+1).padStart(2,'0');
+  document.getElementById('tot-n').textContent = String(SLIDES.length).padStart(2,'0');
+  document.getElementById('progress-fill').style.width = ((CUR+1)/SLIDES.length*100) + '%';
+  document.getElementById('prev-btn').disabled = CUR===0;
+  document.getElementById('next-btn').disabled = CUR===SLIDES.length-1;
+}
+
+function checkOverflow(sec){
+  const badge = sec.querySelector('.more-badge');
+  function upd(){
+    const overflowing = sec.scrollHeight > sec.clientHeight + 4;
+    const atBottom = sec.scrollTop + sec.clientHeight >= sec.scrollHeight - 4;
+    badge.classList.toggle('show', overflowing && !atBottom);
+  }
+  sec.addEventListener('scroll', upd);
+  setTimeout(upd, 350);
+  window.addEventListener('resize', upd);
+}
+
+function goTo(i){
+  if(i < 0 || i >= SLIDES.length || i === CUR) { if(i===CUR) return; }
+  const prevEl = SLIDE_ELS[CUR];
+  if(prevEl) prevEl.classList.remove('active');
+  CUR = Math.max(0, Math.min(SLIDES.length-1, i));
+  const sec = SLIDE_ELS[CUR];
+  // restart animations: force reflow
+  sec.classList.remove('active');
+  void sec.offsetWidth;
+  sec.classList.add('active');
+  sec.scrollTop = 0;
+  if(sec._simInit && !sec._simDone){
+    try{ sec._simInit(sec); }catch(e){ console.error(e); }
+    sec._simDone = true;
+  }
+  checkOverflow(sec);
+  updateChrome();
+}
+function next(){ goTo(CUR+1); }
+function prev(){ goTo(CUR-1); }
+
+/* ---- lang toggle ---- */
+function setLang(lang){
+  document.body.classList.toggle('lang-ar', lang==='ar');
+  document.body.classList.toggle('lang-en', lang==='en');
+  document.documentElement.setAttribute('dir', lang==='ar' ? 'rtl' : 'ltr');
+  document.documentElement.setAttribute('lang', lang);
+  document.getElementById('lang-ar').classList.toggle('active', lang==='ar');
+  document.getElementById('lang-en').classList.toggle('active', lang==='en');
+  localStorageSafeSet('deck-lang', lang);
+}
+function localStorageSafeSet(){} // no persistence per artifact rules (in-memory only)
+
+/* ---- font scale ---- */
+const FONT_STEPS = [0.85, 0.925, 1.0, 1.1, 1.2];
+let fontStepIdx = 2;
+function applyFontStep(){
+  document.documentElement.style.setProperty('--font-scale', FONT_STEPS[fontStepIdx]);
+  document.querySelectorAll('#fontctrl .steps i').forEach((el,i)=>el.classList.toggle('on', i===fontStepIdx));
+}
+document.getElementById('font-inc').addEventListener('click', ()=>{ fontStepIdx = Math.min(4, fontStepIdx+1); applyFontStep(); });
+document.getElementById('font-dec').addEventListener('click', ()=>{ fontStepIdx = Math.max(0, fontStepIdx-1); applyFontStep(); });
+
+document.getElementById('lang-ar').addEventListener('click', ()=>setLang('ar'));
+document.getElementById('lang-en').addEventListener('click', ()=>setLang('en'));
+
+/* ---- fullscreen ---- */
+function toggleFullscreen(){
+  if(!document.fullscreenElement){ document.documentElement.requestFullscreen().catch(()=>{}); }
+  else { document.exitFullscreen().catch(()=>{}); }
+}
+document.getElementById('fullscreen-btn').addEventListener('click', toggleFullscreen);
+
+/* ---- nav buttons ---- */
+document.getElementById('next-btn').addEventListener('click', next);
+document.getElementById('prev-btn').addEventListener('click', prev);
+
+/* ---- keyboard ---- */
+document.addEventListener('keydown', (e)=>{
+  const rtl = document.documentElement.getAttribute('dir')==='rtl';
+  if(e.key==='ArrowRight'){ rtl ? prev() : next(); }
+  else if(e.key==='ArrowLeft'){ rtl ? next() : prev(); }
+  else if(e.key===' '){ e.preventDefault(); next(); }
+  else if(e.key.toLowerCase()==='f'){ toggleFullscreen(); }
+  else if(e.key==='+' || e.key==='='){ fontStepIdx = Math.min(4, fontStepIdx+1); applyFontStep(); }
+  else if(e.key==='-'){ fontStepIdx = Math.max(0, fontStepIdx-1); applyFontStep(); }
+});
+
+/* ---- swipe ---- */
+(function(){
+  let sx=0, sy=0, active=false;
+  const deckEl = document.getElementById('deck');
+  deckEl.addEventListener('touchstart', (e)=>{ sx=e.touches[0].clientX; sy=e.touches[0].clientY; active=true; }, {passive:true});
+  deckEl.addEventListener('touchend', (e)=>{
+    if(!active) return; active=false;
+    const dx = e.changedTouches[0].clientX - sx;
+    const dy = e.changedTouches[0].clientY - sy;
+    if(Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)*1.5){
+      const rtl = document.documentElement.getAttribute('dir')==='rtl';
+      if(dx < 0){ rtl ? prev() : next(); } else { rtl ? next() : prev(); }
+    }
+  }, {passive:true});
+})();
+
+/* =====================================================================
+   BOOT
+===================================================================== */
+function boot(){
+  const deck = document.getElementById('deck');
+  SLIDE_ELS = SLIDES.map((s,i)=>{
+    const el = buildSlideEl(s, i);
+    deck.appendChild(el);
+    return el;
+  });
+  applyFontStep();
+  setLang('ar');
+  goTo(0);
+}
+
+/* =====================================================================
+   SLIDE DATA  (v2 — updated to match revised Session 2 study guide:
+   for-in moved into Collections; new examples in Loops/Functions;
+   a "simplest class" Person example added to why-OOP)
+===================================================================== */
+const SLIDES = [];
+const push = (arr, ...items) => arr.push(...items);
+
+/* ---------- INTRO GROUP ---------- */
+push(SLIDES,
+{
+  section:'intro', kind:'cover',
+  eyebrow:{ar:'دبلومة Flutter للمبتدئين — Session 2 من 12', en:'Flutter Beginner Diploma — Session 2 of 12'},
+  title:{ar:'Loops + Functions + Collections <span class="hl">+ OOP Part 1</span>', en:'Loops + Functions + Collections <span class="hl">+ OOP Part 1</span>'},
+  lead:{ar:'النهاردة بنبني أول نسخة من "عقل المتجر" (Store Brain) — برنامج Console بيمثّل المنتجات، ويحسب الإجمالي، ويبحث، ويفلتر. المدة: 4 ساعات (ممكن تمتد لـ 5).', en:'Today we build the first version of the "Store Brain" — a console program that models products, totals prices, searches, and filters. Duration: 4 hours (may extend to 5).'},
+  cards:[
+    {t:{ar:'المشروع الأساسي',en:'The core project'}, d:{ar:'تطبيق E-commerce واحد بيكبر معانا Session بعد Session.',en:'One e-commerce app that grows with us, session after session.'}},
+    {t:{ar:'من Console لـ Flutter',en:'Console → Flutter'}, d:{ar:'بنبدأ في Dart Console، ونوصل لتطبيق Flutter كامل مع DummyJSON API.',en:'We start in the Dart console and end up at a full Flutter app using the DummyJSON API.'}},
+    {t:{ar:'ناتج النهاردة',en:"Today's output"}, d:{ar:'Store Brain: Product class + Lists + حساب إجمالي + بحث + فلترة.',en:'Store Brain: a Product class + Lists + totals + search + filtering.'}},
+  ]
+},
+{
+  section:'intro', kind:'recap',
+  eyebrow:{ar:'Slide 2', en:'Slide 2'},
+  title:{ar:'Recap: حل واجب Session 1 مع بعض', en:'Recap: Solving the Session 1 Homework Together'},
+  lead:{ar:'مش هنعمل Quiz. هنفتح واجب Session 1 مع بعض ونحله سوا على الشاشة، وهسأل أسئلة سريعة أثناء الحل عشان أتأكد كل حد فاهم قبل ما نكمل.', en:'No quiz. We open the Session 1 homework together and solve it on screen, with quick questions along the way to make sure everyone is ready before we continue.'},
+  items:[
+    {t:{ar:'value مقابل variable', en:'value vs variable'}},
+    {t:{ar:'الأنواع الأساسية', en:'Core types'}, d:{ar:'String / int / double / bool', en:'String / int / double / bool'}},
+    {t:{ar:'var مقابل final مقابل const', en:'var vs final vs const'}},
+    {t:{ar:'if / else if / else', en:'if / else if / else'}},
+    {t:{ar:'عمليات المقارنة والمنطق', en:'Comparison & logical operators'}, d:{ar:'== != > < >= <= && || !', en:'== != > < >= <= && || !'}},
+    {t:{ar:'= مقابل ==', en:'= vs =='}, d:{ar:'أشهر غلطة في Session 1: تعيين قيمة مقابل مقارنة.', en:'The most common Session 1 mistake: assignment vs comparison.'}},
+  ],
+  prompt:{ar:'لو حد حاسس إنه مش متذكر حاجة من دول كويس، قولّي دلوقتي — النهاردة هنبني فوق الأساس ده مباشرة.', en:'If any of this feels shaky, say so now — today builds directly on top of it.'}
+},
+{
+  section:'intro', kind:'intro',
+  eyebrow:{ar:'Slide 3 · How I Am', en:'Slide 3 · How I Am'},
+  title:{ar:'عبدالله مصطفى الربيعي', en:'Abdallh Mostafa Elrabiey'},
+  lead:{ar:'Flutter Developer & Instructor — خبرة 3+ سنين في تطبيقات إنتاجية (Enterprise, HR, Medical, B2B). تقدر تتابعني وتتواصل معايا من هنا:', en:'Flutter Developer & Instructor — 3+ years building production apps (Enterprise, HR, Medical, B2B). You can follow and reach me here:'},
+  links:[
+    {icon:'✈️', label:'Telegram', url:'https://t.me/abdallh_mostafa'},
+    {icon:'💼', label:'LinkedIn', url:'https://www.linkedin.com/in/abdallh-mostafa-elrabiey/'},
+    {icon:'🌐', label:'Portfolio', url:'https://abdallh-mostafa-portfolio.web.app/'},
+    {icon:'📸', label:'Instagram', url:'https://www.instagram.com/abdallh_elrabiey/'},
+  ]
+},
+{
+  section:'intro', kind:'roadmap',
+  eyebrow:{ar:'Slide 4', en:'Slide 4'},
+  title:{ar:'Course Roadmap — رحلة الـ 12 سيشن', en:'Course Roadmap — the 12-Session Track'},
+  sessions:[
+    {n:1,title:{ar:'Dart Flow + Variables + Conditions',en:'Dart Flow + Variables + Conditions'},status:'done'},
+    {n:2,title:{ar:'Loops + Functions + Collections + OOP Part 1',en:'Loops + Functions + Collections + OOP Part 1'},status:'now'},
+    {n:3,title:{ar:'OOP Part 2 + Null Safety + Exceptions + Async',en:'OOP Part 2 + Null Safety + Exceptions + Async'},status:'next'},
+    {n:4,title:{ar:'Flutter Structure + Widget Tree + State + setState',en:'Flutter Structure + Widget Tree + State + setState'},status:'next'},
+    {n:5,title:{ar:'Layouts + Constraints + Responsive UI',en:'Layouts + Constraints + Responsive UI'},status:'next'},
+    {n:6,title:{ar:'Inspector + Themes + Assets + pub.dev + Git',en:'Inspector + Themes + Assets + pub.dev + Git'},status:'next'},
+    {n:7,title:{ar:'Lists + Grids + Navigation + Passing Data',en:'Lists + Grids + Navigation + Passing Data'},status:'next'},
+    {n:8,title:{ar:'UI Components + Animations + Checkout + dispose',en:'UI Components + Animations + Checkout + dispose'},status:'next'},
+    {n:9,title:{ar:'State Management: Provider + SharedPreferences',en:'State Management: Provider + SharedPreferences'},status:'next'},
+    {n:10,title:{ar:'Beginner MVC + Models + JSON',en:'Beginner MVC + Models + JSON'},status:'next'},
+    {n:11,title:{ar:'API + Dio + CRUD + initState + Provider',en:'API + Dio + CRUD + initState + Provider'},status:'next'},
+    {n:12,title:{ar:'Final Integration + GitHub Delivery + Demo',en:'Final Integration + GitHub Delivery + Demo'},status:'next'},
+  ],
+  footnote:{ar:'كل حاجة بنتعلمها هتتصب في تطبيق واحد: E-commerce App فيه Onboarding + Auth بسيط + Products (DummyJSON) + Details + Cart + Checkout + Theme بسيط.', en:'Everything we learn feeds into one app: an e-commerce app with Onboarding, simple Auth, Products (DummyJSON), Details, Cart, Checkout, and a simple Theme.'}
+},
+{
+  section:'intro', kind:'agenda',
+  eyebrow:{ar:'Slide 5', en:'Slide 5'},
+  title:{ar:'Session Format — شكل الـ 4 ساعات', en:'Session Format — the 4-Hour Shape'},
+  blocks:[
+    {time:'0:00–0:15', t:{ar:'Recap + سؤال سريع', en:'Recap + quick question'}},
+    {time:'0:15–0:45', t:{ar:'المشكلة + السبب + الصورة الذهنية', en:'The problem, the why, the mental image'}},
+    {time:'0:45–1:50', t:{ar:'بناء عملي (Guided Live Coding)', en:'Guided live coding, together'}},
+    {time:'1:50–2:05', t:{ar:'Break', en:'Break'}},
+    {time:'2:05–3:15', t:{ar:'تمرين الطالب (منفرد، من غير نسخ)', en:'Independent student exercise'}},
+    {time:'3:15–3:45', t:{ar:'Debugging + Refactor', en:'Debugging + refactor'}},
+    {time:'3:45–4:00', t:{ar:'ملخص + الواجب + المراجع', en:'Summary + homework + references'}},
+  ]
+},
+{
+  section:'intro', kind:'goals',
+  eyebrow:{ar:'Slide 6', en:'Slide 6'},
+  title:{ar:'بنهاية النهاردة هتقدر...', en:'By the End of Today You Will Be Able To...'},
+  goals:[
+    {ar:'تكتب for / while / do-while / for-in وتفهم امتى تستخدم كل واحدة.', en:'Write for / while / do-while / for-in and know when to use each.'},
+    {ar:'تستخدم break و continue صح.', en:'Use break and continue correctly.'},
+    {ar:'تكتب Function بترجع قيمة (return) وFunction من غير رجوع قيمة (void).', en:'Write a value-returning function (return) and a void function.'},
+    {ar:'تفرّق بين positional parameters و named parameters و required parameters.', en:'Tell apart positional, named, and required parameters.'},
+    {ar:'تستخدم List و Map بشكل Typed صح (مش dynamic).', en:'Use typed List and Map correctly (not dynamic).'},
+    {ar:'تعمل أول class بتاعك، وتفهم الفرق بين الـ Class والـ Object.', en:'Build your first class, and understand Class vs Object.'},
+    {ar:'تكتب Constructor بـ named parameters، و Method جوه الـ Class، ومبدأ بسيط لـ Encapsulation.', en:'Write a named-parameter constructor, a method, and basic encapsulation.'},
+  ],
+  output:{ar:'برنامج Console اسمه "Store Brain" — فيه Product class حقيقي، Lists من المنتجات، Functions لحساب الإجمالي والبحث والفلترة، وبداية شكل الـ Cart.', en:'A console program called "Store Brain" — a real Product class, Lists of products, functions for totals, search and filtering, and the first shape of the Cart.'}
+}
+);
+
+
+/* ---------- SECTION 1: LOOPS ---------- */
+push(SLIDES,
+{ section:'loops', kind:'divider', num:'01',
+  eyebrow:{ar:'القسم الأول', en:'Part One'},
+  title:{ar:'Loops', en:'Loops'},
+  lead:{ar:'ليه محتاجين نكرر كود من غير ما ننسخه؟', en:'Why do we need to repeat code without copying it?'},
+  topics:['for','while','do-while','break','continue']
+}
+);
+
+/* ---- Why loops (Slide 7) ---- */
+push(SLIDES,
+{ section:'loops', kind:'concept',
+  eyebrow:{ar:'Slide 7 · الأساس', en:'Slide 7 · Base ground'},
+  title:{ar:'ليه محتاجين Loops؟', en:'Why Do We Need Loops?'},
+  body:{ar:'تخيل عندك 6 منتجات في المتجر، وعايز تطبع رسالة تأكيد تحميل لكل واحد. من غير Loop هتكتب print() ست مرات، سطر لكل منتج. لو المتجر بقى فيه 200 منتج؟ هتكتب 200 سطر؟', en:'Imagine 6 products in the store and you want to print a loading-confirmation message for each. Without a loop that is print() six times, one line per product. What if the store has 200 products? 200 lines?'},
+  mental:{ico:'🔁', text:{ar:'<b>Loop</b> = طريقة نقول بيها لـ Dart: "كرر السطر/الأسطر دي X مرة، أو لحد ما شرط معيّن يبقى غلط"، من غير ما نكتب نفس الكود يدويًا. ده أهم مبدأ في البرمجة كلها: لو بتكرر نفس الكود، فيه حاجة غلط.', en:'A <b>loop</b> tells Dart: "repeat this line, X times, or until a condition becomes false" — without typing the same code by hand. This is one of programming\u2019s core principles: if you are repeating code, something is wrong.'}}
+},
+{ section:'loops', kind:'example',
+  eyebrow:{ar:'Slide 7 · مثال', en:'Slide 7 · Example'},
+  title:{ar:'قبل وبعد: طباعة رسائل التحميل', en:'Before & After: Printing Loading Messages'},
+  body:{ar:'نفس النتيجة، لكن النسخة اليمين مش هتتغيّر حتى لو المتجر بقى 200 منتج — هنغيّر رقم واحد بس (totalProducts).', en:'Same result — but the loop version never changes even if the store grows to 200 products. We only change one number: totalProducts.'},
+  sim: ()=>simCompareToggle({
+    leftLabel:'❌ <span class="ar">من غير Loop</span><span class="en">Without loop</span>',
+    rightLabel:'✅ <span class="ar">مع Loop</span><span class="en">With loop</span>',
+    fname:'main.dart',
+    leftCode: "void main() {\n  print('Loading product 1...');\n  print('Loading product 2...');\n  print('Loading product 3...');\n  print('Loading product 4...');\n  print('Loading product 5...');\n  print('Loading product 6...');\n}",
+    rightCode: "void main() {\n  int totalProducts = 6;\n\n  for (int i = 1; i <= totalProducts; i++) {\n    print('Loading product $i...');\n  }\n}",
+    note:{ar:'كل سطر في النسخة اليسار منسوخ من اللي قبله وبس الرقم اتغيّر — ده بالظبط اللي هنحله بالـ Loop.', en:'In the manual version every line is a copy of the last with the number changed — exactly what the loop solves.'},
+    grow:{items:[], startCount:6}
+  })
+},
+{ section:'loops', kind:'think',
+  eyebrow:{ar:'Slide 7 · سؤال', en:'Slide 7 · Question'},
+  title:{ar:'فكّر شوية', en:'Think It Through'},
+  question:{ar:'لو عندك 500 منتج وعايز تطبع رسالة تحميل لكل واحد، هتحتاج تكتب 500 سطر print؟ ليه/ليه لأ؟', en:'If you had 500 products and needed a loading message for each, would you need 500 print lines? Why, or why not?'}
+}
+);
+
+/* ---- for loop (Slide 8) ---- */
+push(SLIDES,
+{ section:'loops', kind:'concept',
+  eyebrow:{ar:'Slide 8 · الأساس', en:'Slide 8 · Base ground'},
+  title:{ar:'for loop', en:'The for Loop'},
+  body:{ar:'for loop بتتفق فيها على 3 حاجات من الأول: (1) نبدأ منين، (2) نكمل لحد إمتى، (3) نتحرك إزاي كل مرة. ده أنسب Loop لما تكون عارف بالظبط عدد المرات.', en:'A for loop agrees on 3 things up front: (1) where to start, (2) how long to continue, (3) how to move each time. It is the right loop when you know exactly how many times.'},
+  mental:{ico:'🔢', text:{ar:'الصورة الذهنية: زي عداد بيعد من رقم لرقم، وكل ما يعد بيعمل حاجة، وبيوقف لما يوصل للحد اللي انت حددته.', en:'Mental image: a counter that counts from number to number, doing something at each tick, and stopping once it reaches your limit.'}}
+},
+{ section:'loops', kind:'example',
+  eyebrow:{ar:'Slide 8 · مثال 1', en:'Slide 8 · Example 1'},
+  title:{ar:'عداد بسيط', en:'A Simple Counter'},
+  body:{ar:'int i = 1 → نقطة البداية (initialization) — بتتنفذ مرة واحدة بس. i <= 5 → الشرط (condition) — طالما true، الـ Loop بيكمل. i++ → الخطوة (increment) — بتتنفذ في آخر كل دورة.', en:'int i = 1 → initialization, runs once. i <= 5 → the condition, keeps going while true. i++ → the increment, runs at the end of each cycle.'},
+  sim: ()=>simCodeStepper({
+    fname:'main.dart',
+    code:"void main() {\n  for (int i = 1; i <= 5; i++) {\n    print('Counting: $i');\n  }\n}",
+    steps:[
+      {line:2, vars:{i:1}}, {line:3, out:'Counting: 1'},
+      {line:2, vars:{i:2}}, {line:3, out:'Counting: 2'},
+      {line:2, vars:{i:3}}, {line:3, out:'Counting: 3'},
+      {line:2, vars:{i:4}}, {line:3, out:'Counting: 4'},
+      {line:2, vars:{i:5}}, {line:3, out:'Counting: 5'},
+      {line:2, vars:{i:6}, out:'loop stops — i <= 5 is now false'},
+    ],
+    note:{ar:'دوس "الخطوة الجاية" كذا مرة عشان تتابع i بيتغير سطر بسطر.', en:'Click "Next step" repeatedly to watch i change line by line.'}
+  })
+},
+{ section:'loops', kind:'example',
+  eyebrow:{ar:'Slide 8 · مثال 2', en:'Slide 8 · Example 2'},
+  title:{ar:'استخدام for في طباعة إيصال بسيط', en:'Using for to Print a Simple Receipt'},
+  body:{ar:'استخدمنا totalOrders بدل ما نكتب رقم ثابت جوه الشرط — لو الرقم اتغيّر، الكود بيتأقلم لوحده.', en:'We used totalOrders instead of a fixed number in the condition — if the number changes, the code adapts on its own.'},
+  sim: ()=>simCodeStepper({
+    fname:'main.dart',
+    code:"void main() {\n  int totalOrders = 5;\n  double pricePerOrder = 100;\n\n  for (int i = 1; i <= totalOrders; i++) {\n    print('Order #$i: $pricePerOrder EGP');\n  }\n}",
+    steps:[
+      {line:2, vars:{totalOrders:5}}, {line:3, vars:{pricePerOrder:100}},
+      {line:5, vars:{i:1}}, {line:6, out:'Order #1: 100.0 EGP'},
+      {line:5, vars:{i:2}}, {line:6, out:'Order #2: 100.0 EGP'},
+      {line:5, vars:{i:3}}, {line:6, out:'Order #3: 100.0 EGP'},
+      {line:5, vars:{i:4}}, {line:6, out:'Order #4: 100.0 EGP'},
+      {line:5, vars:{i:5}}, {line:6, out:'Order #5: 100.0 EGP'},
+      {line:5, vars:{i:6}, out:'loop stops — i <= totalOrders is now false'},
+    ]
+  })
+},
+{ section:'loops', kind:'warn',
+  eyebrow:{ar:'Slide 8 · تنبيه', en:'Slide 8 · Watch out'},
+  title:{ar:'for loop — أخطاء وسؤال', en:'for Loop — Mistakes & a Question'},
+  mistakes:[
+    {ar:'كتابة i <= totalOrders وبعدين تنسى إن ده هيكرر مرة زيادة عن العدد المقصود لو مانتبهتش لنقطة البداية (Off-by-one في العد).', en:'Writing i <= totalOrders and forgetting that means one extra repetition if you are not careful about the starting point (an off-by-one count).'},
+    {ar:'نسيان i++ → الـ Loop عمره ما بيوقف (infinite loop).', en:'Forgetting i++ → the loop never stops (infinite loop).'},
+    {ar:'استخدام نفس اسم المتغير i مرتين جوه نفس الـ scope.', en:'Reusing the same variable name i twice in the same scope.'},
+  ],
+  question:{ar:'لو غيرت totalOrders من 5 لـ 50، هل لازم تغيّر أي سطر تاني في الكود؟', en:'If you changed totalOrders from 5 to 50, would you need to change any other line of code?'}
+},
+{ section:'loops', kind:'exercise',
+  eyebrow:{ar:'Slide 8 · تمرين موجّه', en:'Slide 8 · Guided exercise'},
+  title:{ar:'تمرين: من 10 لـ 100 برقم واحد', en:'Exercise: From 10 to 100 With One Number'},
+  tasks:[
+    {ar:'اطبع كل الأرقام من 1 لحد 10 باستخدام for loop.', en:'Print every number from 1 to 10 using a for loop.'},
+    {ar:'من غير ما تضيف ولا سطر كود جديد، غيّر رقم واحد بس في الكود عشان يطبع لحد 100 بدل 10.', en:'Without adding a single new line, change just one number so it prints up to 100 instead of 10.'},
+    {ar:'فكر: لو كنت بتطبع الأرقام دي بـ print يدوي زي أول Slide 7، كنت هتحتاج تكتب 100 سطر بإيدك. دلوقتي غيّرت رقم واحد بس — ده بالظبط قوة الـ Loop.', en:'Think about it: printing these manually like the Slide 7 example would take 100 hand-written lines. You just changed one number — that is exactly the power of a loop.'},
+  ]
+}
+);
+
+
+/* ---- while & do-while (Slide 9) ---- */
+push(SLIDES,
+{ section:'loops', kind:'concept',
+  eyebrow:{ar:'Slide 9 · الأساس', en:'Slide 9 · Base ground'},
+  title:{ar:'while & do-while', en:'while & do-while'},
+  body:{ar:'while بتستخدمها لما مش عارف بالظبط هتكرر كام مرة، بس عارف الشرط اللي هيوقفك. الـ Loop بيتشيّك على الشرط قبل ما ينفذ أي حاجة — لو الشرط غلط من الأول، الجسم مش هيتنفذ ولا مرة. do-while نفس الفكرة، لكن بيتشيّك على الشرط بعد ما ينفذ الجسم مرة واحدة على الأقل.', en:'Use while when you do not know exactly how many repetitions, but you know the stopping condition. It checks the condition before running the body — if false from the start, the body never runs. do-while is the same idea, but it checks the condition after running the body at least once.'},
+  mental:{ico:'⏳', text:{ar:'لو حبينا نتأكد إن حاجة تحصل مرة واحدة على الأقل (زي أول محاولة اتصال)، do-while مناسبة أكتر من while.', en:'If we need something to happen at least once (like a first connection attempt), do-while fits better than while.'}}
+},
+{ section:'loops', kind:'example',
+  eyebrow:{ar:'Slide 9 · مثال 1', en:'Slide 9 · Example 1'},
+  title:{ar:'while — تفريغ المخزون', en:'while — Draining Stock'},
+  sim: ()=>simCodeStepper({
+    fname:'main.dart',
+    code:"void main() {\n  int stock = 5;\n\n  while (stock > 0) {\n    print('Selling one unit, remaining: $stock');\n    stock--;\n  }\n\n  print('Out of stock!');\n}",
+    steps:[
+      {line:2, vars:{stock:5}},
+      {line:4}, {line:5, out:'Selling one unit, remaining: 5'}, {line:6, vars:{stock:4}},
+      {line:4}, {line:5, out:'Selling one unit, remaining: 4'}, {line:6, vars:{stock:3}},
+      {line:4}, {line:5, out:'Selling one unit, remaining: 3'}, {line:6, vars:{stock:2}},
+      {line:4}, {line:5, out:'Selling one unit, remaining: 2'}, {line:6, vars:{stock:1}},
+      {line:4}, {line:5, out:'Selling one unit, remaining: 1'}, {line:6, vars:{stock:0}},
+      {line:4, out:'stock > 0 is now false — exit loop'},
+      {line:9, out:'Out of stock!'},
+    ]
+  })
+},
+{ section:'loops', kind:'example',
+  eyebrow:{ar:'Slide 9 · مثال 2', en:'Slide 9 · Example 2'},
+  title:{ar:'do-while — محاولة الاتصال', en:'do-while — Connection Attempt'},
+  body:{ar:'هنا الجسم اتنفذ الأول، وبعدين اتشاف الشرط.', en:'Here the body runs first, and only then is the condition checked.'},
+  sim: ()=>simCodeStepper({
+    fname:'main.dart',
+    code:"void main() {\n  int attempts = 0;\n\n  do {\n    print('Trying to connect to store server... attempt ${attempts + 1}');\n    attempts++;\n  } while (attempts < 3);\n}",
+    steps:[
+      {line:2, vars:{attempts:0}},
+      {line:5, out:'Trying to connect to store server... attempt 1'}, {line:6, vars:{attempts:1}},
+      {line:7, out:'attempts < 3 is true — repeat'},
+      {line:5, out:'Trying to connect to store server... attempt 2'}, {line:6, vars:{attempts:2}},
+      {line:7, out:'attempts < 3 is true — repeat'},
+      {line:5, out:'Trying to connect to store server... attempt 3'}, {line:6, vars:{attempts:3}},
+      {line:7, out:'attempts < 3 is false — stop'},
+    ]
+  })
+},
+{ section:'loops', kind:'warn',
+  eyebrow:{ar:'Slide 9 · تنبيه', en:'Slide 9 · Watch out'},
+  title:{ar:'while / do-while — أخطاء وسؤال', en:'while / do-while — Mistakes & a Question'},
+  mistakes:[
+    {ar:'نسيان تعديل المتغير اللي بيتحكم في الشرط (stock-- أو attempts++) → infinite loop.', en:'Forgetting to update the variable that controls the condition (stock-- or attempts++) → infinite loop.'},
+    {ar:'استخدام while لما تكون عارف عدد التكرارات بالظبط — for أنضف في الحالة دي.', en:'Using while when you know the exact repeat count — for is cleaner there.'},
+    {ar:'الخلط بين while و do-while لما تحتاج تنفيذ مضمون أول مرة.', en:'Mixing up while and do-while when you need a guaranteed first run.'},
+  ],
+  question:{ar:'إيه الفرق العملي بين while و do-while لو الشرط غلط من الأول؟', en:'What is the practical difference between while and do-while when the condition is false from the start?'}
+},
+{ section:'loops', kind:'exercise',
+  eyebrow:{ar:'Slide 9 · تمرين موجّه', en:'Slide 9 · Guided exercise'},
+  title:{ar:'تمرين: تفريغ الـ Cart', en:'Exercise: Emptying the Cart'},
+  tasks:[
+    {ar:'اعمل متغير int cartItemsCount = 3;', en:'Create a variable int cartItemsCount = 3;'},
+    {ar:'استخدم while عشان "تفضي" الـ Cart: كل مرة تطبع "Removing item, left: X" وتنقص العدد واحد.', en:'Use while to "empty" the cart: each time print "Removing item, left: X" and decrease the count by one.'},
+    {ar:'لما يوصل صفر اطبع "Cart is empty".', en:'When it reaches zero, print "Cart is empty".'},
+  ]
+}
+);
+
+
+/* ---- break & continue (Slide 10) ---- */
+push(SLIDES,
+{ section:'loops', kind:'concept',
+  eyebrow:{ar:'Slide 10 · الأساس', en:'Slide 10 · Base ground'},
+  title:{ar:'break & continue', en:'break & continue'},
+  body:{ar:'break → بيوقف الـ Loop كله فورًا ويطلع منه، حتى لو لسه فيه تكرارات متبقية. continue → بيتخطى الدورة الحالية بس، ويكمل للدورة اللي بعدها جوه نفس الـ Loop.', en:'break → stops the entire loop immediately and exits, even if repetitions remain. continue → skips only the current cycle and moves to the next one within the same loop.'},
+  mental:{ico:'🚦', text:{ar:'break = "قفل الباب وامشي"، continue = "سيب الخطوة دي وكمل اللي بعدها".', en:'break = "close the door and leave". continue = "skip this step and move to the next one".'}}
+},
+{ section:'loops', kind:'example',
+  eyebrow:{ar:'Slide 10 · مثال 1', en:'Slide 10 · Example 1'},
+  title:{ar:'break — وقف معالجة الطلبات عند رقم معين', en:'break — Stop Order Processing at a Number'},
+  body:{ar:'لاحظ إن أوردرات 7، 8، 9، 10 عمرها ما اتطبعت — لأن الـ Loop وقف تمامًا عند رقم 6.', en:'Notice orders 7, 8, 9, 10 are never printed — the loop stopped completely at order 6.'},
+  sim: ()=>simCodeStepper({
+    fname:'main.dart',
+    code:"void main() {\n  for (int orderNumber = 1; orderNumber <= 10; orderNumber++) {\n    if (orderNumber == 6) {\n      print('Reached order #6 - stopping processing for today.');\n      break;\n    }\n    print('Processing order #$orderNumber');\n  }\n}",
+    steps:[
+      {line:2, vars:{orderNumber:1}}, {line:3}, {line:7, out:'Processing order #1'},
+      {line:2, vars:{orderNumber:2}}, {line:3}, {line:7, out:'Processing order #2'},
+      {line:2, vars:{orderNumber:3}}, {line:3}, {line:7, out:'Processing order #3'},
+      {line:2, vars:{orderNumber:4}}, {line:3}, {line:7, out:'Processing order #4'},
+      {line:2, vars:{orderNumber:5}}, {line:3}, {line:7, out:'Processing order #5'},
+      {line:2, vars:{orderNumber:6}}, {line:3}, {line:4, out:'Reached order #6 - stopping processing for today.'},
+      {line:5, out:'break - orders 7, 8, 9, 10 are never processed'},
+    ]
+  })
+},
+{ section:'loops', kind:'example',
+  eyebrow:{ar:'Slide 10 · مثال 2', en:'Slide 10 · Example 2'},
+  title:{ar:'continue — تخطي طلب اتلغى', en:'continue — Skip a Cancelled Order'},
+  body:{ar:'هنا رقم 5 اتخطى، لكن الـ Loop كمل شغله على باقي الأرقام — عكس break.', en:'Order 5 is skipped here, but the loop keeps going through the rest of the numbers — the opposite of break.'},
+  sim: ()=>simCodeStepper({
+    fname:'main.dart',
+    code:"void main() {\n  int cancelledOrder = 5;\n\n  for (int orderNumber = 1; orderNumber <= 8; orderNumber++) {\n    if (orderNumber == cancelledOrder) {\n      continue;\n    }\n    print('Processing order #$orderNumber');\n  }\n}",
+    steps:[
+      {line:2, vars:{cancelledOrder:5}},
+      {line:4, vars:{orderNumber:1}}, {line:5}, {line:8, out:'Processing order #1'},
+      {line:4, vars:{orderNumber:2}}, {line:5}, {line:8, out:'Processing order #2'},
+      {line:4, vars:{orderNumber:3}}, {line:5}, {line:8, out:'Processing order #3'},
+      {line:4, vars:{orderNumber:4}}, {line:5}, {line:8, out:'Processing order #4'},
+      {line:4, vars:{orderNumber:5}}, {line:5}, {line:6, out:'continue - order #5 is skipped'},
+      {line:4, vars:{orderNumber:6}}, {line:5}, {line:8, out:'Processing order #6'},
+      {line:4, vars:{orderNumber:7}}, {line:5}, {line:8, out:'Processing order #7'},
+      {line:4, vars:{orderNumber:8}}, {line:5}, {line:8, out:'Processing order #8'},
+    ]
+  })
+},
+{ section:'loops', kind:'warn',
+  eyebrow:{ar:'Slide 10 · تنبيه', en:'Slide 10 · Watch out'},
+  title:{ar:'break / continue — أخطاء وسؤال', en:'break / continue — Mistakes & a Question'},
+  mistakes:[
+    {ar:'استخدام break وانت في الحقيقة عايز continue (بتفوّت باقي العناصر غلط).', en:'Using break when you actually meant continue (wrongly skipping the rest of the items).'},
+    {ar:'نسيان إن break بيوقف أقرب Loop بس، مش كل الـ Loops لو فيه Loop جوه Loop.', en:'Forgetting that break only stops the nearest loop, not every nested loop.'},
+    {ar:'حط continue أو break من غير شرط if بيحكمها — بيبقى الكود بلا معنى.', en:'Placing continue or break with no governing if — the code becomes meaningless.'},
+  ],
+  question:{ar:'إيه اللي هيحصل لو استخدمنا break بدل continue في مثال الطلب الملغي؟', en:'What would happen if we used break instead of continue in the cancelled-order example?'}
+},
+{ section:'loops', kind:'exercise',
+  eyebrow:{ar:'Slide 10 · تمرين موجّه', en:'Slide 10 · Guided exercise'},
+  title:{ar:'تمرين: معالجة الأوردرات', en:'Exercise: Processing Orders'},
+  tasks:[
+    {ar:'استخدم for عشان تعالج أرقام أوردرات من 1 لحد 10.', en:'Use for to process order numbers from 1 to 10.'},
+    {ar:'أوقف المعالجة تمامًا باستخدام break أول ما توصل لأوردر رقم 8.', en:'Stop processing completely with break once you reach order #8.'},
+    {ar:'(تمرين إضافي) بدّل الكود يستخدم continue بدل break عند رقم 8 وشوف الفرق في الناتج.', en:'(Bonus) Change the code to use continue instead of break at order #8 and compare the output.'},
+  ]
+}
+);
+
+/* ---------- SECTION 2: FUNCTIONS ---------- */
+push(SLIDES,
+{ section:'functions', kind:'divider', num:'02',
+  eyebrow:{ar:'القسم الثاني', en:'Part Two'},
+  title:{ar:'Functions', en:'Functions'},
+  lead:{ar:'من كود بيتكرر، لكتلة واحدة تقدر تناديها من أي مكان.', en:'From repeated code to one block you can call from anywhere.'},
+  topics:['void','return','positional','named','required']
+}
+);
+
+/* ---- why functions + void (Slide 11) ---- */
+push(SLIDES,
+{ section:'functions', kind:'concept',
+  eyebrow:{ar:'Slide 11 · الأساس', en:'Slide 11 · Base ground'},
+  title:{ar:'ليه محتاجين Functions؟', en:'Why Do We Need Functions?'},
+  body:{ar:'دلوقتي عندنا Loop بيطبع رسايل تحميل. لو احتجنا نفس فكرة "الطباعة المنسقة" دي في 3 أماكن مختلفة من البرنامج، هننسخ نفس الأسطر 3 مرات؟ نفس مشكلة print المتكررة، بس دلوقتي بمنطق كامل مش بس سطر واحد.', en:'We now have a loop that prints loading messages. If we needed the same formatted-printing idea in 3 different places, would we copy the same lines three times? Same problem as repeated print — but now with a whole block of logic, not one line.'},
+  mental:{ico:'📞', text:{ar:'<b>Function</b> = كتلة كود ليها اسم، تقدر تناديها (call) من أي مكان بدل ما تنسخها. <b>Function signature</b> = اسمها + الـ parameters + نوع اللي بترجعه. <b>Function body</b> = الكود جوه {}. <b>void function</b> = Function مالهاش نتيجة بترجعها، هي بس بتعمل حاجة وخلاص.', en:'A <b>function</b> is a named block of code you call from anywhere instead of copying it. Its <b>signature</b> is its name + parameters + return type. Its <b>body</b> is the code inside {}. A <b>void function</b> returns nothing — it just does something.'}}
+},
+{ section:'functions', kind:'example',
+  eyebrow:{ar:'Slide 11 · مثال 1', en:'Slide 11 · Example 1'},
+  title:{ar:'أبسط void function', en:'The Simplest void Function'},
+  body:{ar:'كتبنا الجسم مرة واحدة، ونادينا عليها مرتين. لو غيرنا رسالة الترحيب، بنغيرها في مكان واحد بس.', en:'We wrote the body once and called it twice. If we change the greeting, we change it in exactly one place.'},
+  sim: ()=>simCodeStepper({
+    fname:'main.dart',
+    code:"void greetCustomer() {\n  print('Welcome to our store!');\n}\n\nvoid main() {\n  greetCustomer();\n  greetCustomer();\n}",
+    steps:[
+      {line:6, out:'call greetCustomer()'}, {line:2, out:'Welcome to our store!'},
+      {line:7, out:'call greetCustomer()'}, {line:2, out:'Welcome to our store!'},
+    ]
+  })
+},
+{ section:'functions', kind:'example',
+  eyebrow:{ar:'Slide 11 · مثال 2', en:'Slide 11 · Example 2'},
+  title:{ar:'void function بـ parameters: طباعة سطر إيصال', en:'A void Function With Parameters: Receipt Line'},
+  body:{ar:'هنا الـ Function بتاخد بيانات مختلفة كل مرة (itemName, price) وتطبعها بنفس التنسيق — أول مرة نشوف فيها Function بتاخد أكتر من قيمة.', en:'The function takes different data each time (itemName, price) and prints it in the same format — the first time we see a function take more than one value.'},
+  sim: ()=>simCodeStepper({
+    fname:'main.dart',
+    code:"void printReceiptLine(String itemName, double price) {\n  print('$itemName ..... $price EGP');\n}\n\nvoid main() {\n  printReceiptLine('Mouse', 250);\n  printReceiptLine('Keyboard', 950);\n}",
+    steps:[
+      {line:6, out:"call printReceiptLine('Mouse', 250)"}, {line:1, vars:{itemName:'Mouse', price:250}}, {line:2, out:'Mouse ..... 250.0 EGP'},
+      {line:7, out:"call printReceiptLine('Keyboard', 950)"}, {line:1, vars:{itemName:'Keyboard', price:950}}, {line:2, out:'Keyboard ..... 950.0 EGP'},
+    ]
+  })
+},
+{ section:'functions', kind:'warn',
+  eyebrow:{ar:'Slide 11 · تنبيه', en:'Slide 11 · Watch out'},
+  title:{ar:'void functions — أخطاء وسؤال', en:'void Functions — Mistakes & a Question'},
+  mistakes:[
+    {ar:'محاولة تستخدم نتيجة void function كأنها بترجع قيمة (var x = printReceiptLine(...)) → خطأ.', en:'Trying to use a void function result as if it returned a value (var x = printReceiptLine(...)) → an error.'},
+    {ar:'نسيان الأقواس () عند نداء الـ function.', en:'Forgetting the () when calling the function.'},
+    {ar:'تكرار كتابة نفس منطق الطباعة بدل ما تناديها.', en:'Retyping the same printing logic instead of calling it.'},
+  ],
+  question:{ar:'لو عندك Function اسمها printReceiptLine، هل تقدر تحط نتيجتها في متغير زي var result = printReceiptLine(...)؟ ليه؟', en:'If you have a function called printReceiptLine, can you store its result in a variable like var result = printReceiptLine(...)? Why or why not?'}
+}
+);
+
+/* ---- return functions (Slide 12) ---- */
+push(SLIDES,
+{ section:'functions', kind:'concept',
+  eyebrow:{ar:'Slide 12 · الأساس', en:'Slide 12 · Base ground'},
+  title:{ar:'Return functions & return type', en:'Return Functions & Return Type'},
+  body:{ar:'مش كل Function بس بتـ"عمل" حاجة زي الطباعة — بعضها بيـ"يحسب" حاجة وترجعها للي ناداها عشان يستخدمها. دي بتستخدم كلمة return، ولازم تحدد نوع القيمة اللي هترجعها بدل void.', en:'Not every function just "does" something like printing — some "compute" something and return it to the caller. These use the return keyword, and must declare the type of value they return instead of void.'},
+  mental:{ico:'⚙️', text:{ar:'Function من نوع void = آلة بتنفّذ أمر وتسكت. Function بترجع قيمة = آلة بتاخد مدخلات وتطلعلك نتيجة تقدر تمسكها وتستخدمها.', en:'A void function is a machine that executes a command and stays silent. A return function is a machine that takes input and hands you back a result you can capture and use.'}}
+},
+{ section:'functions', kind:'example',
+  eyebrow:{ar:'Slide 12 · مثال 1', en:'Slide 12 · Example 1'},
+  title:{ar:'أبسط return function', en:'The Simplest return Function'},
+  body:{ar:'double قبل اسم الـ function = نوع القيمة اللي هترجعها. return = بترجّع القيمة وتقفل تنفيذ الـ function فورًا.', en:'double before the function name = the type of value it returns. return hands back the value and immediately closes the function.'},
+  sim: ()=>simCodeStepper({
+    fname:'main.dart',
+    code:"double addTax(double price) {\n  return price * 1.14;\n}\n\nvoid main() {\n  double priceWithTax = addTax(250);\n  print(priceWithTax);\n}",
+    steps:[
+      {line:6, out:'call addTax(250)'},
+      {line:2, out:'return 250 * 1.14 = 285.0'},
+      {line:6, vars:{priceWithTax:285.0}},
+      {line:7, out:'285.0'},
+    ]
+  })
+},
+{ section:'functions', kind:'example',
+  eyebrow:{ar:'Slide 12 · مثال 2', en:'Slide 12 · Example 2'},
+  title:{ar:'return function بأكتر من parameter: إجمالي سطر واحد', en:'A Multi-Parameter return Function: One Line Total'},
+  body:{ar:'الـ Function دي بتحسب إجمالي منتج واحد (سعر × كمية) — نفس المنطق اللي هنستخدمه بعدين لما نحسب إجمالي كل منتجات المتجر في قسم الـ OOP.', en:'This function totals one product line (price × quantity) — the same logic we reuse later to total the whole store in the OOP section.'},
+  sim: ()=>simCodeStepper({
+    fname:'main.dart',
+    code:"double calculateItemTotal(double price, int quantity) {\n  return price * quantity;\n}\n\nvoid main() {\n  double lineTotal = calculateItemTotal(250, 3);\n  print('Line total: $lineTotal EGP');\n}",
+    steps:[
+      {line:6, out:'call calculateItemTotal(250, 3)'},
+      {line:1, vars:{price:250, quantity:3}},
+      {line:2, out:'return 250 * 3 = 750.0'},
+      {line:6, vars:{lineTotal:750.0}},
+      {line:7, out:'Line total: 750.0 EGP'},
+    ]
+  })
+},
+{ section:'functions', kind:'warn',
+  eyebrow:{ar:'Slide 12 · تنبيه', en:'Slide 12 · Watch out'},
+  title:{ar:'return — أخطاء وسؤال', en:'return — Mistakes & a Question'},
+  mistakes:[
+    {ar:'كتابة void للـ function وبرضو محاولة return price * quantity; → خطأ (قيمة من نوع X متقدرش تترجع من void function).', en:'Declaring void yet still writing return price * quantity; → an error (a value cannot be returned from a void function).'},
+    {ar:'نسيان return خالص → الـ function ترجع null أو بتدي خطأ لو النوع مش nullable.', en:'Forgetting return entirely → the function returns null, or errors if the type is not nullable.'},
+    {ar:'كتابة كود بعد return — الكود ده عمره ما هيتنفذ (Dead code) لأن return بيقفل الـ function فورًا.', en:'Writing code after return — that code will never run (dead code), since return closes the function immediately.'},
+  ],
+  question:{ar:'إيه اللي هيحصل لو كتبت void calculateItemTotal(...) بدل double calculateItemTotal(...) وبرضو حطيت return price * quantity; جواها؟', en:'What happens if you write void calculateItemTotal(...) instead of double calculateItemTotal(...) and still put return price * quantity; inside it?'}
+},
+{ section:'functions', kind:'exercise',
+  eyebrow:{ar:'Slide 12 · تمرين موجّه', en:'Slide 12 · Guided exercise'},
+  title:{ar:'تمرين: calculateOrderTotal', en:'Exercise: calculateOrderTotal'},
+  tasks:[
+    {ar:'اكتب Function اسمها calculateOrderTotal بتاخد double pricePerItem و int quantity وترجع double هو الإجمالي.', en:'Write a function calculateOrderTotal that takes double pricePerItem and int quantity, returning a double total.'},
+    {ar:'ناديها من جوه main() بقيم مختلفة، واطبع النتيجة.', en:'Call it from within main() with different values, and print the result.'},
+  ]
+}
+);
+
+/* ---- positional parameters (Slide 13) ---- */
+push(SLIDES,
+{ section:'functions', kind:'concept',
+  eyebrow:{ar:'Slide 13 · الأساس', en:'Slide 13 · Base ground'},
+  title:{ar:'Parameters vs Arguments + Positional', en:'Parameters vs Arguments + Positional'},
+  body:{ar:'Parameter = الاسم اللي بتكتبه جوه تعريف الـ Function نفسها — مجرد "مكان فاضي" بننتظر نملأه. Argument = القيمة الحقيقية اللي بتبعتها لما بتنادي الـ Function. Positional parameters = الترتيب هو اللي بيحدد إيه بيروح لمين.', en:'Parameter = the name written inside the function definition — an empty slot waiting to be filled. Argument = the real value you send when calling the function. Positional parameters = order decides which value goes where.'}
+},
+{ section:'functions', kind:'example',
+  eyebrow:{ar:'Slide 13 · مثال 1', en:'Slide 13 · Example 1'},
+  title:{ar:'Positional parameters بسيطة', en:'Simple Positional Parameters'},
+  body:{ar:'لو بدّلنا الترتيب printProduct(250, "Mouse") هيدّي خطأ لأن النوع مش متطابق.', en:'If we swap the order to printProduct(250, "Mouse") it errors, because the types do not match.'},
+  sim: ()=>simCodeStepper({
+    fname:'main.dart',
+    code:"void printProduct(String name, double price) {\n  print('$name costs $price EGP');\n}\n\nvoid main() {\n  printProduct('Mouse', 250);\n}",
+    steps:[
+      {line:6, out:"call printProduct('Mouse', 250)"},
+      {line:1, vars:{name:'Mouse', price:250}},
+      {line:2, out:'Mouse costs 250 EGP'},
+    ]
+  })
+},
+{ section:'functions', kind:'example',
+  eyebrow:{ar:'Slide 13 · مثال 2', en:'Slide 13 · Example 2'},
+  title:{ar:'خطورة الترتيب لما الأنواع متشابهة', en:'The Danger When Types Match'},
+  body:{ar:'المشكلة إن الاتنين String، فـ Dart مش هيوقفك لو بدّلت الترتيب غلط — ده بالظبط اللي هيحلّه الـ named parameters.', en:'Both are String, so Dart will not stop you if you swap the order — exactly what named parameters solve next.'},
+  sim: ()=>simParamSlots({
+    params:[{name:'name',type:'String'},{name:'category',type:'String'}],
+    calls:[
+      {label:"addProduct('Mouse','Electronics')", args:['Mouse','Electronics'], correct:true,
+        note:{ar:'صح — name أول والقيمة بتوصفه، category تاني.', en:'Correct — name first and it describes it, category second.'}},
+      {label:"addProduct('Electronics','Mouse')", args:['Electronics','Mouse'], correct:false,
+        note:{ar:'بينفّذ برضو من غير أي Error! لكن المعنى بقى غلط تمامًا — لأن Dart مش بيفرّق بين String و String.', en:'Still runs with zero errors! But the meaning is now completely wrong — Dart cannot tell one String from another.'}},
+    ]
+  })
+},
+{ section:'functions', kind:'warn',
+  eyebrow:{ar:'Slide 13 · تنبيه', en:'Slide 13 · Watch out'},
+  title:{ar:'Positional — أخطاء وسؤال', en:'Positional — Mistakes & a Question'},
+  mistakes:[
+    {ar:'تبديل ترتيب الـ arguments وهم من نفس النوع (String, String) — بيتنفذ من غير خطأ لكن المعنى غلط.', en:'Swapping same-typed arguments (String, String) — it runs with no error but the meaning is wrong.'},
+    {ar:'نسيان argument مطلوب → خطأ "not enough positional arguments".', en:'Forgetting a required argument → "not enough positional arguments" error.'},
+    {ar:'بعت argument زيادة عن عدد الـ parameters المعرّفة.', en:'Sending more arguments than the defined parameters.'},
+  ],
+  question:{ar:'ليه ترتيب الـ positional parameters بيبقى خطر لما يكون فيه أكتر من parameter من نفس الـ Type؟', en:'Why does positional parameter order become risky when several parameters share the same type?'}
+}
+);
+
+/* ---- named & required parameters (Slide 14) ---- */
+push(SLIDES,
+{ section:'functions', kind:'concept',
+  eyebrow:{ar:'Slide 14 · الأساس', en:'Slide 14 · Base ground'},
+  title:{ar:'Named & Required Parameters', en:'Named & Required Parameters'},
+  body:{ar:'Named parameters بتخليك تكتب اسم الـ parameter عند النداء — الترتيب مبقاش مهم خالص، والكود بقى أوضح لأي حد يقراه. في Dart بتتحط جوه أقواس معقوفة { }، وأي واحد منهم تقدر تخليه إجباري بكلمة required.', en:'Named parameters let you write the parameter name at the call site — order stops mattering entirely, and the code reads more clearly. In Dart they go inside curly braces { }, and any of them can be made mandatory with required.'},
+  mental:{ico:'🏷️', text:{ar:'Named parameters ممكن كمان ياخدوا قيمة افتراضية (Default value) لو مش required — لو محدش بعت قيمة، بتستخدم القيمة الافتراضية تلقائيًا.', en:'Named parameters can also carry a default value when not required — if nobody sends a value, the default is used automatically.'}}
+},
+{ section:'functions', kind:'example',
+  eyebrow:{ar:'Slide 14 · مثال 1', en:'Slide 14 · Example 1'},
+  title:{ar:'named parameters بسيطة', en:'Simple Named Parameters'},
+  body:{ar:'لاحظ إن الاستدعاء التاني بترتيب مختلف عطى نفس النتيجة بالظبط — لأن كل قيمة معمولها Label بالاسم بتاعها.', en:'Notice the second call, in a different order, gives the exact same result — every value is labeled by its name.'},
+  sim: ()=>simParamSlots({
+    params:[{name:'name',type:'String'},{name:'category',type:'String'}],
+    calls:[
+      {label:"addProduct(name: 'Mouse', category: 'Electronics')", args:{name:'Mouse',category:'Electronics'}, correct:true,
+        note:{ar:'ترتيب عادي — النتيجة صح.', en:'Normal order — correct result.'}},
+      {label:"addProduct(category: 'Electronics', name: 'Mouse')", args:{name:'Mouse',category:'Electronics'}, correct:true,
+        note:{ar:'نفس النتيجة بالظبط! الترتيب مبقاش مهم لأن كل قيمة معمولها Label بالاسم.', en:'The exact same result! Order no longer matters — every value carries its own name label.'}},
+    ]
+  })
+},
+{ section:'functions', kind:'example',
+  eyebrow:{ar:'Slide 14 · مثال 2', en:'Slide 14 · Example 2'},
+  title:{ar:'required مقابل Default value', en:'required vs Default Value'},
+  body:{ar:'name و price لازم تتبعت دايمًا (required). note اختيارية وليها قيمة افتراضية "No note" لو محدش حددها.', en:'name and price must always be sent (required). note is optional with a default value of "No note" if nobody specifies it.'},
+  sim: ()=>simCodeStepper({
+    fname:'main.dart',
+    code:"void printProduct({required String name, required double price, String note = 'No note'}) {\n  print('$name - $price EGP - $note');\n}\n\nvoid main() {\n  printProduct(name: 'Mouse', price: 250);\n  printProduct(name: 'Keyboard', price: 950, note: 'Best seller');\n}",
+    steps:[
+      {line:6, vars:{name:'Mouse', price:250, note:'No note (default)'}},
+      {line:2, out:'Mouse - 250.0 EGP - No note'},
+      {line:7, vars:{name:'Keyboard', price:950, note:'Best seller'}},
+      {line:2, out:'Keyboard - 950.0 EGP - Best seller'},
+    ]
+  })
+},
+{ section:'functions', kind:'warn',
+  eyebrow:{ar:'Slide 14 · تنبيه', en:'Slide 14 · Watch out'},
+  title:{ar:'Named parameters — أخطاء وسؤال', en:'Named Parameters — Mistakes & a Question'},
+  mistakes:[
+    {ar:'نسيان اسم الـ parameter عند النداء (addProduct("Mouse","Electronics") بدل الأسماء) → خطأ.', en:'Forgetting the parameter name at the call site (positional call instead of named) → an error.'},
+    {ar:'نسيان required parameter عند النداء → "The named parameter X is required".', en:'Forgetting a required parameter at the call site → "The named parameter X is required".'},
+    {ar:'الخلط بين { } (named) و ( ) العادية (positional) في تعريف الـ Function.', en:'Mixing up { } (named) with plain ( ) (positional) in the function definition.'},
+  ],
+  question:{ar:'لو عندك required parameter، هل ممكن تنادي الـ Function من غيره؟ ليه ده مهم لما نبني Product class بعد شوية؟', en:'If a parameter is required, can you call the function without it? Why does this matter once we build the Product class shortly?'}
+},
+{ section:'functions', kind:'exercise',
+  eyebrow:{ar:'Slide 14 · تمرين موجّه', en:'Slide 14 · Guided exercise'},
+  title:{ar:'تمرين: buildOrderLabel', en:'Exercise: buildOrderLabel'},
+  tasks:[
+    {ar:'اكتب Function اسمها buildOrderLabel بتاخد {required String customerName, required int orderNumber} وترجع String بالشكل: "Order #5 for Ahmed".', en:'Write a function buildOrderLabel taking {required String customerName, required int orderNumber} that returns a String like "Order #5 for Ahmed".'},
+    {ar:'ناديها من main() بأسماء parameters واضحة، مش بالترتيب، واطبع النتيجة.', en:'Call it from main() using clear parameter names, not by order, and print the result.'},
+  ]
+}
+);
+
+/* ---------- SECTION 3: COLLECTIONS ---------- */
+push(SLIDES,
+{ section:'collections', kind:'divider', num:'03',
+  eyebrow:{ar:'القسم الثالث', en:'Part Three'},
+  title:{ar:'Collections', en:'Collections'},
+  lead:{ar:'List بتوصلك برقم، Map بتوصلك باسم — وfor-in بتمشي على الاتنين من غير index.', en:'A List reaches values by number, a Map reaches them by name — and for-in walks either one with no index at all.'},
+  topics:['List','for-in','Map','.length','.add()','.entries']
+}
+);
+
+/* ---- List (Slide 15) ---- */
+push(SLIDES,
+{ section:'collections', kind:'concept',
+  eyebrow:{ar:'Slide 15 · الأساس', en:'Slide 15 · Base ground'},
+  title:{ar:'List', en:'List'},
+  body:{ar:'لحد دلوقتي كل قيمة كانت لوحدها في متغير منفصل. لكن إيه لو عايز تخزن أسماء كل منتجات المتجر مع بعض؟ String name1, String name2, String name3...؟ ده مش عملي خالص. List = قائمة مرتبة من القيم، كل قيمة ليها index بيبدأ من صفر.', en:'Until now every value lived alone in its own variable. But what if you want to store every product name together? String name1, String name2, String name3...? Not practical at all. A List is an ordered collection of values, each with an index starting at zero.'},
+  mental:{ico:'📚', text:{ar:'Typed List يعني بتحدد نوع العناصر جوه <...>. لو كتبت List من غير نوع، Dart بيفترض List<dynamic> — وده بيفتح الباب لأخطاء وقت التشغيل بدل ما Dart يوقفك وانت لسه بتكتب الكود.', en:'A typed List declares the element type inside <...>. Write List with no type and Dart assumes List<dynamic> — opening the door to runtime errors instead of Dart stopping you while you write.'}}
+},
+{ section:'collections', kind:'example',
+  eyebrow:{ar:'Slide 15 · مثال 1', en:'Slide 15 · Example 1'},
+  title:{ar:'إنشاء واستخدام List', en:'Creating & Using a List'},
+  sim: ()=>simCodeStepper({
+    fname:'main.dart',
+    code:"void main() {\n  List<String> categories = ['Electronics', 'Clothing', 'Accessories'];\n\n  print(categories.length);      // 3\n  print(categories[0]);          // Electronics\n  categories.add('Home');        // adds a new item\n  print(categories);             // [Electronics, Clothing, Accessories, Home]\n}",
+    steps:[
+      {line:2, vars:{categories:'[Electronics, Clothing, Accessories]'}},
+      {line:4, out:'3'},
+      {line:5, out:'Electronics'},
+      {line:6, vars:{categories:'[Electronics, Clothing, Accessories, Home]'}},
+      {line:7, out:'[Electronics, Clothing, Accessories, Home]'},
+    ],
+    note:{ar:'.length → عدد العناصر. [index] → الوصول لعنصر معين. .add() → إضافة عنصر في الآخر. تنبيه: لو categories فيها 4 عناصر، آخر index صحيح هو 3 (مش 4) — أي index أكبر بيدّي RangeError.', en:'.length → element count. [index] → access one element. .add() → append an element. Note: if categories has 4 elements, the last valid index is 3 (not 4) — anything higher throws a RangeError.'}
+  })
+},
+{ section:'collections', kind:'example',
+  eyebrow:{ar:'Slide 15 · مثال 2', en:'Slide 15 · Example 2'},
+  title:{ar:'خطورة List<dynamic>', en:'The Danger of List<dynamic>'},
+  body:{ar:'الكود ده هيتنفذ لحد ما يوصل لعنصر مش String وهيدّي Runtime Error. لو كنا كتبنا List<String> من الأول، Dart كان هيمنعنا وقت الكتابة مش وقت التشغيل.', en:'This code runs until it hits a non-String element, then throws a Runtime Error. Had we declared List<String> from the start, Dart would have stopped us while writing, not while running.'},
+  sim: ()=>simCodeStepper({
+    fname:'main.dart',
+    code:"void main() {\n  var mixedList = ['Mouse', 250, true, 'Keyboard']; // becomes List<dynamic>!\n\n  for (var item in mixedList) {\n    print(item.toUpperCase()); // only works for String...\n  }\n}",
+    steps:[
+      {line:2, vars:{mixedList:'[Mouse, 250, true, Keyboard]'}},
+      {line:4, vars:{item:'Mouse'}}, {line:5, out:'MOUSE'},
+      {line:4, vars:{item:250}}, {line:5, out:"NoSuchMethodError: toUpperCase() not found on int", err:true},
+    ]
+  })
+},
+{ section:'collections', kind:'warn',
+  eyebrow:{ar:'Slide 15 · تنبيه', en:'Slide 15 · Watch out'},
+  title:{ar:'List — أخطاء وسؤال', en:'List — Mistakes & a Question'},
+  mistakes:[
+    {ar:'استخدام [index] بـ index أكبر من length - 1 → RangeError.', en:'Using [index] with an index greater than length - 1 → a RangeError.'},
+    {ar:'نسيان تحديد النوع <Type> فتتحول القائمة لـ dynamic بدون قصد.', en:'Forgetting the <Type> and unintentionally ending up with dynamic.'},
+    {ar:'محاولة الوصول لعنصر في List فاضية ([]) بأي index.', en:'Trying to access an element in an empty List ([]) by any index.'},
+  ],
+  question:{ar:'لو عندك List<String> names فيها 4 عناصر، إيه أعلى رقم index تقدر تستخدمه من غير Error؟', en:'If List<String> names has 4 elements, what is the highest index you can use without an error?'}
+},
+{ section:'collections', kind:'exercise',
+  eyebrow:{ar:'Slide 15 · تمرين موجّه', en:'Slide 15 · Guided exercise'},
+  title:{ar:'تمرين: .add() و .length', en:'Exercise: .add() and .length'},
+  tasks:[
+    {ar:'اعمل List<double> prices فيها أسعار 5 منتجات.', en:'Create a List<double> prices with 5 product prices.'},
+    {ar:'استخدم .add() عشان تضيف سعر منتج سادس.', en:'Use .add() to add a sixth product price.'},
+    {ar:'اطبع .length بتاع القائمة قبل وبعد الإضافة.', en:'Print .length before and after the addition.'},
+  ]
+}
+);
+
+/* ---- for-in loop (Slide 16) — now lives in Collections, right after List ---- */
+push(SLIDES,
+{ section:'collections', kind:'concept',
+  eyebrow:{ar:'Slide 16 · الأساس', en:'Slide 16 · Base ground'},
+  title:{ar:'for-in loop', en:'The for-in Loop'},
+  body:{ar:'دلوقتي احنا عارفين List. لو عايز تطبع كل عنصر فيها، تقدر تستخدم for classic بالـ index. لكن فيه طريقة مصممة خصيصًا للمشي على عناصر Collection من غير ما تتعامل مع الـ index خالص — اسمها for-in.', en:'We now know List. To print every element you could use classic for with an index. But there is a method built specifically to walk a Collection without touching the index at all — for-in.'},
+  mental:{ico:'📦', text:{ar:'الصورة الذهنية: زي ما تاخد كل قطعة من صندوق واحدة واحدة، من غير ما تعد القطع بنفسك أو تمسك رقمها.', en:'Mental image: taking each piece out of a box one by one, without counting the pieces yourself or holding a number.'}}
+},
+{ section:'collections', kind:'example',
+  eyebrow:{ar:'Slide 16 · مثال 1', en:'Slide 16 · Example 1'},
+  title:{ar:'for-in على List من الأسماء', en:'for-in Over a List of Names'},
+  body:{ar:'لاحظ إننا معملناش int i = 0 ولا i++ ولا شرط — for-in بتتولى كل ده لوحدها.', en:'Notice we wrote no int i = 0, no i++, no condition — for-in handles all of that on its own.'},
+  sim: ()=>simCodeStepper({
+    fname:'main.dart',
+    code:"void main() {\n  List<String> productNames = [\n    'Wireless Mouse', 'Cotton T-Shirt', 'Desk Lamp',\n  ];\n\n  for (var name in productNames) {\n    print('Product: $name');\n  }\n}",
+    steps:[
+      {line:6, vars:{name:'Wireless Mouse'}}, {line:7, out:'Product: Wireless Mouse'},
+      {line:6, vars:{name:'Cotton T-Shirt'}}, {line:7, out:'Product: Cotton T-Shirt'},
+      {line:6, vars:{name:'Desk Lamp'}}, {line:7, out:'Product: Desk Lamp'},
+      {line:6, out:'no items left — loop ends'},
+    ]
+  })
+},
+{ section:'collections', kind:'example',
+  eyebrow:{ar:'Slide 16 · مثال 2', en:'Slide 16 · Example 2'},
+  title:{ar:'استخدام عملي: حساب إجمالي بـ for-in', en:'Practical Use: Totaling With for-in'},
+  body:{ar:'ملحوظة: break و continue اللي اتعلمناهم قبل كده شغالين بالظبط بنفس الطريقة جوه for-in — مفيش حاجة جديدة، بس دلوقتي بقى عندك List حقيقية تطبقهم عليها.', en:'Note: the break and continue you learned earlier work exactly the same way inside for-in — nothing new, but now you have a real List to apply them to.'},
+  sim: ()=>simCodeStepper({
+    fname:'main.dart',
+    code:"void main() {\n  List<double> prices = [250, 950, 180, 320];\n  double total = 0;\n\n  for (var price in prices) {\n    total += price;\n  }\n\n  print('Total: $total EGP');\n}",
+    steps:[
+      {line:2, vars:{prices:'[250,950,180,320]'}}, {line:3, vars:{total:0}},
+      {line:5, vars:{price:250}}, {line:6, vars:{total:250}},
+      {line:5, vars:{price:950}}, {line:6, vars:{total:1200}},
+      {line:5, vars:{price:180}}, {line:6, vars:{total:1380}},
+      {line:5, vars:{price:320}}, {line:6, vars:{total:1700}},
+      {line:9, out:'Total: 1700.0 EGP'},
+    ]
+  })
+},
+{ section:'collections', kind:'warn',
+  eyebrow:{ar:'Slide 16 · تنبيه', en:'Slide 16 · Watch out'},
+  title:{ar:'for-in — أخطاء وسؤال', en:'for-in — Mistakes & a Question'},
+  mistakes:[
+    {ar:'محاولة تستخدم index جوه for-in (زي productNames[i]) وهي مصممة أصلًا عشان تشيلك من الحاجة دي.', en:'Trying to use an index inside for-in (like productNames[i]) — it exists precisely to remove that need.'},
+    {ar:'تسمية المتغير بنفس اسم الـ List نفسها فيحصل لبس.', en:'Naming the loop variable the same as the List itself, causing confusion.'},
+    {ar:'استخدام for-in لما تكون فعلًا محتاج رقم الـ index (هنا for classic أنسب).', en:'Using for-in when you actually need the index number (classic for fits better there).'},
+  ],
+  question:{ar:'امتى تختار for-in بدل for classic؟ وامتى العكس؟', en:'When would you choose for-in over classic for — and when the opposite?'}
+},
+{ section:'collections', kind:'exercise',
+  eyebrow:{ar:'Slide 16 · تمرين موجّه', en:'Slide 16 · Guided exercise'},
+  title:{ar:'تمرين: DISCONTINUED ومتوسط السعر', en:'Exercise: DISCONTINUED and Average Price'},
+  tasks:[
+    {ar:'اعمل List<String> productNames فيها 6 أسماء منتجات، وحط قيمة "DISCONTINUED" في نص القائمة.', en:'Create a List<String> productNames with 6 product names, placing "DISCONTINUED" in the middle.'},
+    {ar:'استخدم for-in مع if وbreak عشان توقف الطباعة تمامًا أول ما توصل لـ "DISCONTINUED".', en:'Use for-in with if and break to stop printing completely once you reach "DISCONTINUED".'},
+    {ar:'اعمل List<double> prices فيها 5 أسعار، واستخدم for-in عشان تحسب متوسط السعر (Total ÷ prices.length).', en:'Create a List<double> prices with 5 prices, and use for-in to compute the average price (Total \u00f7 prices.length).'},
+  ]
+}
+);
+
+/* ---- Map (Slide 17) ---- */
+push(SLIDES,
+{ section:'collections', kind:'concept',
+  eyebrow:{ar:'Slide 17 · الأساس', en:'Slide 17 · Base ground'},
+  title:{ar:'Map', en:'Map'},
+  body:{ar:'List بتوصلك للعنصر برقم index. لكن إيه لو عايز توصل لقيمة بـ اسم واضح بدل رقم؟ Map = مجموعة من أزواج (Key → Value)، كل Key فريد وبيوديك على طول للـ Value بتاعته.', en:'A List reaches values by index number. But what if you want to reach a value by a clear name instead? A Map is a set of Key → Value pairs — each unique key takes you straight to its value.'},
+  mental:{ico:'🗄️', text:{ar:'List زي رف فيه صناديق مرقّمة، لازم تعرف رقم الصندوق. Map زي دولاب فيه أدراج مكتوب عليها اسم واضح — بتفتح الدرج باسمه على طول.', en:'A List is a shelf of numbered boxes — you must know the box number. A Map is a cabinet of labeled drawers — you open the drawer by its name directly.'}}
+},
+{ section:'collections', kind:'example',
+  eyebrow:{ar:'Slide 17 · مثال 1', en:'Slide 17 · Example 1'},
+  title:{ar:'إنشاء واستخدام Map (دليل أشخاص)', en:'Creating & Using a Map (a People Directory)'},
+  body:{ar:'Map<String, int> → النوع الأول للـ Key، النوع التاني للـ Value. map["key"] → وصول مباشر بالاسم.', en:'Map<String, int> → first type is the Key, second is the Value. map["key"] → direct access by name.'},
+  sim: ()=>simCodeStepper({
+    fname:'main.dart',
+    code:"void main() {\n  Map<String, int> ageByName = {\n    'Ahmed': 27,\n    'Sara': 24,\n    'Mostafa': 31,\n  };\n\n  print(ageByName['Ahmed']);   // direct access, no loop!\n  ageByName['Nour'] = 22;      // add a new pair\n  print(ageByName);\n}",
+    steps:[
+      {line:2, vars:{ageByName:'{Ahmed:27, Sara:24, Mostafa:31}'}},
+      {line:8, out:'27'},
+      {line:9, vars:{ageByName:'{Ahmed:27, Sara:24, Mostafa:31, Nour:22}'}},
+      {line:10, out:'{Ahmed: 27, Sara: 24, Mostafa: 31, Nour: 22}'},
+    ]
+  })
+},
+{ section:'collections', kind:'example',
+  eyebrow:{ar:'Slide 17 · مثال 2', en:'Slide 17 · Example 2'},
+  title:{ar:'نفس الفكرة في المتجر: دليل فئات', en:'Same Idea in the Store: a Category Directory'},
+  body:{ar:'.entries بتديك كل زوج Key-Value عشان تلف عليهم بـ for-in. entry.key و entry.value بيوصلوك للاسم والقيمة.', en:'.entries gives you every Key-Value pair to walk with for-in. entry.key and entry.value reach the name and the value.'},
+  sim: ()=>simCodeStepper({
+    fname:'main.dart',
+    code:"void main() {\n  Map<String, String> categoryIcon = {\n    'Electronics': '🔌',\n    'Clothing': '👕',\n    'Accessories': '👜',\n    'Home': '🏠',\n  };\n\n  for (var entry in categoryIcon.entries) {\n    print('${entry.key} ${entry.value}');\n  }\n}",
+    steps:[
+      {line:9, vars:{entry:'Electronics → 🔌'}}, {line:10, out:'Electronics 🔌'},
+      {line:9, vars:{entry:'Clothing → 👕'}}, {line:10, out:'Clothing 👕'},
+      {line:9, vars:{entry:'Accessories → 👜'}}, {line:10, out:'Accessories 👜'},
+      {line:9, vars:{entry:'Home → 🏠'}}, {line:10, out:'Home 🏠'},
+    ]
+  })
+},
+{ section:'collections', kind:'warn',
+  eyebrow:{ar:'Slide 17 · تنبيه', en:'Slide 17 · Watch out'},
+  title:{ar:'Map — أخطاء وسؤال', en:'Map — Mistakes & a Question'},
+  mistakes:[
+    {ar:'الخطأ الإملائي في الـ Key (ageByName["ahmed"] بحرف صغير بدل "Ahmed") — الـ Map مش هيديلك Error، هيرجعلك قيمة فاضية (null) بصمت — أخطر من Error واضح.', en:'A typo in the Key (ageByName["ahmed"] lowercase instead of "Ahmed") — the Map gives no error, it silently returns null — more dangerous than a clear error.'},
+    {ar:'محاولة الوصول لـ Key مش موجود أصلًا في الـ Map.', en:'Trying to access a Key that does not exist in the Map at all.'},
+    {ar:'الخلط بين List (لما تحتاج ترتيب وIndex) و Map (لما تحتاج بحث سريع باسم).', en:'Confusing List (when you need order and index) with Map (when you need fast lookup by name).'},
+  ],
+  question:{ar:'إيه الفرق العملي بين List و Map من ناحية إزاي بتوصل للقيمة؟ امتى تختار كل واحدة؟', en:'What is the practical difference between List and Map in how you reach a value? When would you pick each?'}
+},
+{ section:'collections', kind:'exercise',
+  eyebrow:{ar:'Slide 17 · تمرين موجّه', en:'Slide 17 · Guided exercise'},
+  title:{ar:'تمرين: stockByCategory', en:'Exercise: stockByCategory'},
+  tasks:[
+    {ar:'اعمل Map<String, int> اسمها stockByCategory فيها 4 فئات من فئات المتجر وعدد القطع المتوفرة لكل واحدة.', en:'Create a Map<String, int> named stockByCategory with 4 store categories and their stock counts.'},
+    {ar:'اطبع قيمة فئة واحدة بالوصول المباشر (map["key"]).', en:'Print one category value using direct access (map["key"]).'},
+    {ar:'استخدم .entries مع for-in عشان تطبع كل الفئات وكمياتها.', en:'Use .entries with for-in to print every category and its quantity.'},
+  ]
+}
+);
+
+/* ---------- SECTION 4: OOP PART 1 ---------- */
+push(SLIDES,
+{ section:'oop', kind:'divider', num:'04',
+  eyebrow:{ar:'القسم الرابع', en:'Part Four'},
+  title:{ar:'OOP Part 1', en:'OOP Part 1'},
+  lead:{ar:'من بيانات متفرقة في Lists، لقالب واحد اسمه Class.', en:'From scattered data in separate Lists, to one blueprint called a Class.'},
+  topics:['class','object','constructor','method','encapsulation']
+}
+);
+
+/* ---- why OOP (Slide 18) ---- */
+push(SLIDES,
+{ section:'oop', kind:'concept',
+  eyebrow:{ar:'Slide 18 · الأساس', en:'Slide 18 · Base ground'},
+  title:{ar:'ليه محتاجين OOP؟', en:'Why Do We Need OOP?'},
+  body:{ar:'لحد دلوقتي، بيانات كل منتج كانت متفرقة في Lists منفصلة. المشكلة: إزاي تتأكد إن العنصر رقم 3 في كل القوائم دي بيتكلم عن نفس المنتج بالظبط؟ لو غلطت في الترتيب، هتبوظ البيانات كلها من غير Error.', en:'Until now, each product\u2019s data was scattered across separate Lists. The problem: how do you guarantee that item #3 in every list refers to the exact same product? A single ordering mistake corrupts everything, silently.'},
+  mental:{ico:'🎂', text:{ar:'الحل: نجمع كل بيانات المنتج الواحد في "قالب" واحد اسمه Class. الـ Class زي "قالب الكحك" — شكل واحد. الـ Object زي "كل قطعة كحك" اتعملت من نفس القالب لكن بمكونات مختلفة.', en:'The fix: gather one product\u2019s data into a single blueprint called a Class. A Class is like a cake mold — one shape. An Object is each cake made from that mold, with different fillings.'}}
+},
+{ section:'oop', kind:'example',
+  eyebrow:{ar:'Slide 18 · مثال 1', en:'Slide 18 · Example 1'},
+  title:{ar:'بدون Class (المشكلة)', en:'Without a Class (the Problem)'},
+  code:"void main() {\n  List<String> names = ['Mouse', 'Keyboard'];\n  List<double> prices = [250, 950];\n  List<String> categories = ['Electronics', 'Electronics'];\n  // an ordering mistake here silently corrupts all the data\n}",
+  fname:'main.dart'
+},
+{ section:'oop', kind:'example',
+  eyebrow:{ar:'Slide 18 · مثال 2', en:'Slide 18 · Example 2'},
+  title:{ar:'أبسط Class ممكن (Person)', en:'The Simplest Possible Class (Person)'},
+  body:{ar:'قبل ما نروح على المتجر، خلينا نشوف الفكرة في أبسط صورة ممكنة. Person هي القالب، وahmed هو الـ Object الحقيقي اللي فيه بيانات فعلية.', en:'Before going to the store, let\u2019s see the idea in its simplest form. Person is the blueprint, and ahmed is the real object holding actual data.'},
+  sim: ()=>simCodeStepper({
+    fname:'main.dart',
+    code:"class Person {\n  String name;\n  int age;\n\n  Person({required this.name, required this.age});\n}\n\nvoid main() {\n  Person ahmed = Person(name: 'Ahmed', age: 27);\n  print(ahmed.name);   // Ahmed\n  print(ahmed.age);    // 27\n}",
+    steps:[
+      {line:9, obj:{name:'ahmed', fields:{name:'Ahmed', age:27}}},
+      {line:10, out:'Ahmed'},
+      {line:11, out:'27'},
+    ],
+    note:{ar:'دلوقتي هنطبق نفس الفكرة بالظبط على حاجة المتجر محتاجها فعليًا: Product.', en:'Now we apply the exact same idea to something the store actually needs: Product.'}
+  })
+},
+{ section:'oop', kind:'example',
+  eyebrow:{ar:'Slide 18 · مثال 3', en:'Slide 18 · Example 3'},
+  title:{ar:'نفس الفكرة في المتجر (Product)', en:'Same Idea in the Store (Product)'},
+  body:{ar:'كل بيانات المنتج مربوطة مع بعضها جوه Object واحد اسمه mouse — مستحيل تتلخبط. هنبني الـ Product class دي كاملة في السلايد الجاي.', en:'All of one product\u2019s data lives together inside one object called mouse — impossible to mix up. We build this full Product class on the next slide.'},
+  code:"Product mouse = Product(name: 'Mouse', price: 250, category: 'Electronics', quantity: 40);\nprint(mouse.name);",
+  fname:'main.dart'
+},
+{ section:'oop', kind:'think',
+  eyebrow:{ar:'Slide 18 · سؤال', en:'Slide 18 · Question'},
+  title:{ar:'فكّر شوية', en:'Think It Through'},
+  question:{ar:'إيه المشكلة اللي ممكن تحصل لو خزّنا بيانات المنتج الواحد في 4 Lists منفصلة بدل Class واحدة؟', en:'What could go wrong if we stored one product\u2019s data across 4 separate Lists instead of one Class?'}
+}
+);
+
+/* ---- Fields & Constructor (Slide 19) ---- */
+push(SLIDES,
+{ section:'oop', kind:'concept',
+  eyebrow:{ar:'Slide 19 · الأساس', en:'Slide 19 · Base ground'},
+  title:{ar:'Fields & Constructor', en:'Fields & Constructor'},
+  body:{ar:'Fields (Properties) = المتغيرات جوه الـ Class، بتمثّل بيانات كل Object. Constructor = Function خاصة بتتنفذ تلقائيًا لما تعمل Object جديد — شغلها إنها "تملأ" الـ Fields بالقيم اللي انت بعتها.', en:'Fields (properties) are the variables inside a Class, representing each object\u2019s data. A Constructor is a special function that runs automatically when a new object is created — its job is to fill the fields with the values you send.'},
+  mental:{ico:'🔧', text:{ar:'هنستخدم Constructor بـ named required parameters — ده بيخلي إنشاء أي Product واضح جدًا ومستحيل تتلخبط فيه.', en:'We use a constructor with named required parameters — this makes creating any Product crystal clear and impossible to mix up.'}}
+},
+{ section:'oop', kind:'example',
+  eyebrow:{ar:'Slide 19 · مثال 1', en:'Slide 19 · Example 1'},
+  title:{ar:'تعريف Class بسيطة بـ constructor', en:'Defining a Simple Class With a Constructor'},
+  body:{ar:'this.name معناها "خد القيمة اللي جايالك واحطها في الـ field اسمها name بتاعة الـ Object ده".', en:'this.name means "take the incoming value and store it in this object\u2019s name field".'},
+  code:"class Product {\n  String name;\n  double price;\n  String category;\n  int quantity;\n\n  Product({\n    required this.name,\n    required this.price,\n    required this.category,\n    required this.quantity,\n  });\n}",
+  fname:'product.dart'
+},
+{ section:'oop', kind:'example',
+  eyebrow:{ar:'Slide 19 · مثال 2', en:'Slide 19 · Example 2'},
+  title:{ar:'إنشاء Objects من نفس الـ Class', en:'Creating Objects From the Same Class'},
+  body:{ar:'نفس الـ Class، Objects مختلفة بقيم مختلفة — ده جوهر الـ OOP.', en:'Same class, different objects with different values — the core idea of OOP.'},
+  sim: ()=>simCodeStepper({
+    fname:'main.dart',
+    code:"void main() {\n  Product mouse = Product(\n    name: 'Wireless Mouse',\n    price: 250,\n    category: 'Electronics',\n    quantity: 40,\n  );\n\n  Product tshirt = Product(\n    name: 'Cotton T-Shirt',\n    price: 180,\n    category: 'Clothing',\n    quantity: 60,\n  );\n\n  print(mouse.name);     // Wireless Mouse\n  print(tshirt.price);   // 180.0\n}",
+    steps:[
+      {line:2, obj:{name:'mouse', fields:{name:'Wireless Mouse', price:250, category:'Electronics', quantity:40}}},
+      {line:9, obj:{name:'tshirt', fields:{name:'Cotton T-Shirt', price:180, category:'Clothing', quantity:60}}},
+      {line:16, out:'Wireless Mouse'},
+      {line:17, out:'180.0'},
+    ]
+  })
+},
+{ section:'oop', kind:'warn',
+  eyebrow:{ar:'Slide 19 · تنبيه', en:'Slide 19 · Watch out'},
+  title:{ar:'Constructor — أخطاء وسؤال', en:'Constructor — Mistakes & a Question'},
+  mistakes:[
+    {ar:'نسيان required field عند إنشاء Object جديد → Dart هيوقفك بـ Error وقت الكتابة (أحسن من منتج ناقص بيانات).', en:'Forgetting a required field when creating a new object → Dart stops you at write-time (better than a half-filled product).'},
+    {ar:'الخلط بين اسم الـ Class (Product بحرف كبير) واسم الـ Object (mouse بحرف صغير).', en:'Confusing the Class name (Product, capitalized) with the object name (mouse, lowercase).'},
+    {ar:'تبديل ترتيب الـ arguments لو نسيت أسماء الـ named parameters — بالظبط اللي منعناه باستخدام Named بدل Positional.', en:'Swapping argument order if you forget the named-parameter labels — exactly what naming them prevents.'},
+  ],
+  question:{ar:'لو الـ Constructor كان شغال بـ positional parameters بدل named، إيه المشكلة اللي ممكن تحصل لو غلطنا في ترتيب price و quantity (الاتنين أرقام)؟', en:'If the constructor used positional parameters instead of named, what could go wrong if we mixed up the order of price and quantity (both numbers)?'}
+},
+{ section:'oop', kind:'exercise',
+  eyebrow:{ar:'Slide 19 · تمرين موجّه', en:'Slide 19 · Guided exercise'},
+  title:{ar:'تمرين: 3 Objects من Product', en:'Exercise: 3 Product Objects'},
+  tasks:[
+    {ar:'اعمل Class اسمها Product بنفس الـ Fields الأربعة اللي فوق.', en:'Create a class named Product with the same four fields above.'},
+    {ar:'اعمل 3 Objects مختلفين منها بقيم حقيقية.', en:'Create 3 different objects from it with real values.'},
+    {ar:'اطبع بيانات كل Object باستخدام print() و dot notation (product.name وهكذا).', en:'Print each object\u2019s data using print() and dot notation (product.name, and so on).'},
+  ]
+}
+);
+
+
+/* ---- Methods (Slide 20) ---- */
+push(SLIDES,
+{ section:'oop', kind:'concept',
+  eyebrow:{ar:'Slide 20 · الأساس', en:'Slide 20 · Base ground'},
+  title:{ar:'Methods', en:'Methods'},
+  body:{ar:'Method = Function لكن جوه الـ Class، بتوصف "حاجة يقدر الـ Object يعملها". الفرق عن Function عادية إن الـ Method بتقدر توصل لـ Fields الـ Object نفسه من غير ما تاخدهم كـ parameters.', en:'A Method is a function that lives inside a Class, describing "something the object can do". Unlike a plain function, a method can reach the object\u2019s own fields without taking them as parameters.'}
+},
+{ section:'oop', kind:'example',
+  eyebrow:{ar:'Slide 20 · مثال 1', en:'Slide 20 · Example 1'},
+  title:{ar:'Method بسيطة', en:'A Simple Method'},
+  body:{ar:'لاحظ إن printDetails() استخدمت name و price و category و quantity مباشرة من غير parameters — لأنها "جوه" الـ Object، عارفة بياناته أوتوماتيك.', en:'Notice printDetails() uses name, price, category, and quantity directly, no parameters — because it lives inside the object and already knows its data.'},
+  code:"class Product {\n  String name;\n  double price;\n  String category;\n  int quantity;\n\n  Product({\n    required this.name,\n    required this.price,\n    required this.category,\n    required this.quantity,\n  });\n\n  void printDetails() {\n    print('$name | $category | $price EGP | Qty: $quantity');\n  }\n}",
+  fname:'product.dart'
+},
+{ section:'oop', kind:'example',
+  eyebrow:{ar:'Slide 20 · مثال 2', en:'Slide 20 · Example 2'},
+  title:{ar:'نداء الـ Method من Objects مختلفة', en:'Calling the Method From Different Objects'},
+  body:{ar:'نفس الـ Method، بس كل Object بيطبع بياناته هو بس.', en:'Same method, but every object prints only its own data.'},
+  sim: ()=>simCodeStepper({
+    fname:'main.dart',
+    code:"void main() {\n  Product mouse = Product(name: 'Mouse', price: 250, category: 'Electronics', quantity: 40);\n  Product tshirt = Product(name: 'T-Shirt', price: 180, category: 'Clothing', quantity: 60);\n\n  mouse.printDetails();\n  tshirt.printDetails();\n}",
+    steps:[
+      {line:2, obj:{name:'mouse', fields:{name:'Mouse', price:250, category:'Electronics', quantity:40}}},
+      {line:3, obj:{name:'tshirt', fields:{name:'T-Shirt', price:180, category:'Clothing', quantity:60}}},
+      {line:5, out:'Mouse | Electronics | 250.0 EGP | Qty: 40'},
+      {line:6, out:'T-Shirt | Clothing | 180.0 EGP | Qty: 60'},
+    ]
+  })
+},
+{ section:'oop', kind:'warn',
+  eyebrow:{ar:'Slide 20 · تنبيه', en:'Slide 20 · Watch out'},
+  title:{ar:'Methods — أخطاء وسؤال', en:'Methods — Mistakes & a Question'},
+  mistakes:[
+    {ar:'محاولة نداء Method من غير ما تعمل Object الأول (Product.printDetails() غلط — لازم Object زي mouse.printDetails()).', en:'Calling a method without an object first (Product.printDetails() is wrong — you need an object like mouse.printDetails()).'},
+    {ar:'تكرار كتابة نفس منطق الطباعة برّه الـ Class بدل ما تستخدم الـ Method.', en:'Retyping the same printing logic outside the class instead of using the method.'},
+    {ar:'الخلط بين Method جوه Class و Function عادية برّه — الفرق إن الـ Method دايمًا مرتبطة بـ Object معين.', en:'Confusing a class method with a plain outside function — a method is always tied to a specific object.'},
+  ],
+  question:{ar:'إيه الفرق بين Method جوه Class وFunction عادية زي calculateTotal اللي كتبناها فوق؟', en:'What is the difference between a class method and a plain function like calculateTotal we wrote earlier?'}
+}
+);
+
+
+/* ---- Basic Encapsulation (Slide 21) ---- */
+push(SLIDES,
+{ section:'oop', kind:'concept',
+  eyebrow:{ar:'Slide 21 · الأساس', en:'Slide 21 · Base ground'},
+  title:{ar:'Basic Encapsulation', en:'Basic Encapsulation'},
+  body:{ar:'لحد دلوقتي، أي حد يقدر يغيّر أي Field في الـ Object مباشرة، حتى بقيمة غلط تمامًا. عايزين نحمي البيانات المهمة من قيم غير منطقية.', en:'Right now, anyone can change any field directly, even to a completely invalid value. We need to protect important data from nonsensical values.'},
+  mental:{ico:'🛡️', text:{ar:'Encapsulation (بشكلها البسيط دلوقتي) = بدل ما تسيب أي حد يغيّر الـ Field مباشرة، تعمل Method مخصصة للتعديل، وهي اللي بتتحقق (Validate) من القيمة قبل ما توافق عليها. دلوقتي هنستخدم بس print() — Exceptions موضوع Session 3.', en:'Encapsulation (in its simple form here) means: instead of letting anyone change a field directly, you provide a dedicated method that validates the value before accepting it. For now we just use print() — Exceptions are Session 3\u2019s topic.'}}
+},
+{ section:'oop', kind:'example',
+  eyebrow:{ar:'Slide 21 · مثال 1', en:'Slide 21 · Example 1'},
+  title:{ar:'من غير حماية (المشكلة)', en:'Without Protection (the Problem)'},
+  sim: ()=>simCodeStepper({
+    fname:'main.dart',
+    code:"void main() {\n  Product mouse = Product(name: 'Mouse', price: 250, category: 'Electronics', quantity: 40);\n  mouse.price = -500;  // accepted with no objection!\n  print(mouse.price);  // -500.0 — logically impossible\n}",
+    steps:[
+      {line:2, obj:{name:'mouse', fields:{name:'Mouse', price:250, category:'Electronics', quantity:40}}},
+      {line:3, vars:{'mouse.price':-500}, out:'field overwritten directly — no validation at all', err:true},
+      {line:4, out:'-500.0'},
+    ]
+  })
+},
+{ section:'oop', kind:'example',
+  eyebrow:{ar:'Slide 21 · مثال 2', en:'Slide 21 · Example 2'},
+  title:{ar:'مع Method محمية (الحل)', en:'With a Protected Method (the Fix)'},
+  sim: ()=>simCodeStepper({
+    fname:'product.dart',
+    code:"class Product {\n  String name;\n  double price;\n  String category;\n  int quantity;\n\n  Product({\n    required this.name,\n    required this.price,\n    required this.category,\n    required this.quantity,\n  });\n\n  void setPrice(double newPrice) {\n    if (newPrice < 0) {\n      print('Cannot set a negative price for $name. Price stays $price EGP.');\n    } else {\n      price = newPrice;\n      print('$name price updated to $price EGP');\n    }\n  }\n}\n\nvoid main() {\n  Product mouse = Product(name: 'Mouse', price: 250, category: 'Electronics', quantity: 40);\n  mouse.setPrice(-500);\n  mouse.setPrice(300);\n}",
+    steps:[
+      {line:25, obj:{name:'mouse', fields:{name:'Mouse', price:250, category:'Electronics', quantity:40}}},
+      {line:26, out:'call mouse.setPrice(-500)'},
+      {line:15, out:'Cannot set a negative price for Mouse. Price stays 250.0 EGP.', err:true},
+      {line:27, out:'call mouse.setPrice(300)'},
+      {line:18, vars:{price:300}}, {line:19, out:'Mouse price updated to 300.0 EGP'},
+    ]
+  })
+},
+{ section:'oop', kind:'warn',
+  eyebrow:{ar:'Slide 21 · تنبيه', en:'Slide 21 · Watch out'},
+  title:{ar:'Encapsulation — أخطاء وسؤال', en:'Encapsulation — Mistakes & a Question'},
+  mistakes:[
+    {ar:'تغيير الـ Field مباشرة (mouse.price = -500) بدل ما تستخدم الـ Method المحمية (mouse.setPrice(-500)).', en:'Changing the field directly (mouse.price = -500) instead of the protected method (mouse.setPrice(-500)).'},
+    {ar:'نسيان الـ else في الـ Method، فيحصل تحديث حتى لو القيمة غلط.', en:'Forgetting the else in the method, so an update happens even for a bad value.'},
+    {ar:'الاعتقاد إن ده "منع نهائي" — في الواقع لسه أي حد يقدر يوصل للـ Field مباشرة؛ الحماية الكاملة (private fields) موضوع أعمق لاحقًا.', en:'Assuming this is a "final lock" — in reality the field is still directly reachable; true protection (private fields) is a deeper topic later.'},
+  ],
+  question:{ar:'ليه استخدمنا print() بس هنا بدل ما نمنع القيمة الغلط بشكل نهائي بـ Exception؟ (تلميح: Session 3).', en:'Why did we only use print() here instead of permanently blocking a bad value with an Exception? (Hint: Session 3.)'}
+},
+{ section:'oop', kind:'exercise',
+  eyebrow:{ar:'Slide 21 · تمرين موجّه', en:'Slide 21 · Guided exercise'},
+  title:{ar:'تمرين: setQuantity', en:'Exercise: setQuantity'},
+  tasks:[
+    {ar:'زوّد Method جديدة في Product اسمها setQuantity(int newQuantity) بتتحقق إن الكمية مش سالبة قبل ما تحدّثها، وتطبع تحذير لو غلط.', en:'Add a new method setQuantity(int newQuantity) that checks the quantity is not negative before updating, printing a warning if it is.'},
+    {ar:'جرّبها بقيمة سالبة وبقيمة صحيحة واشوف الفرق في الناتج.', en:'Try it with a negative and a valid value and compare the output.'},
+  ]
+}
+);
+
+
+/* ---------- SECTION 5: PUTTING IT ALL TOGETHER ---------- */
+push(SLIDES,
+{ section:'wrap', kind:'divider', num:'05',
+  eyebrow:{ar:'القسم الأخير', en:'Final Part'},
+  title:{ar:'تجميع كل حاجة', en:'Putting It All Together'},
+  lead:{ar:'دلوقتي هنجمّع كل حاجة اتعلمناها النهاردة في برنامج واحد متكامل — ده الـ End-of-Session Output بتاع Session 2.', en:'Now we assemble everything we learned today into one complete program — the End-of-Session Output for Session 2.'},
+  topics:['Store Brain','Product','Cart','Search','Filter']
+}
+);
+
+push(SLIDES,
+{ section:'wrap', kind:'steps',
+  eyebrow:{ar:'Slide 22 · Guided Build', en:'Slide 22 · Guided Build'},
+  title:{ar:'بناء Store Brain كامل', en:'Building the Full Store Brain'},
+  lead:{ar:'هنبنيها مع بعض Live في الـ 45–110 دقيقة.', en:'We build this together, live, during the 45–110 minute block.'},
+  steps:[
+    {ar:'نعرّف class Product بالـ Fields الأربعة + Constructor بـ named required parameters.', en:'Define class Product with the four fields + a named required-parameter constructor.'},
+    {ar:'نضيف Method printDetails() جوه الـ Class.', en:'Add a printDetails() method inside the class.'},
+    {ar:'نضيف Method setPrice() بالـ Encapsulation البسيطة.', en:'Add a setPrice() method with basic encapsulation.'},
+    {ar:'في main()، نعمل List<Product> products فيها 5-6 منتجات حقيقية.', en:'In main(), create a List<Product> products with 5-6 real products.'},
+    {ar:'نكتب Function printAllProducts(List<Product> productList) بتستخدم for-in.', en:'Write printAllProducts(List<Product> productList) using for-in.'},
+    {ar:'نكتب Function calculateTotal(List<Product> productList) بترجع double.', en:'Write calculateTotal(List<Product> productList) returning a double.'},
+    {ar:'نكتب Function searchByName(List<Product> productList, String keyword) بترجع List<Product>.', en:'Write searchByName(List<Product> productList, String keyword) returning a List<Product>.'},
+    {ar:'نكتب Function filterByCategory(List<Product> productList, String category) بترجع List<Product>.', en:'Write filterByCategory(List<Product> productList, String category) returning a List<Product>.'},
+    {ar:'نعمل Map<String, String> categoryIcon بسيطة ونـ loop عليها بـ .entries.', en:'Create a simple Map<String, String> categoryIcon and loop it with .entries.'},
+    {ar:'نعمل List<Product> cart = [] ونضيف لها منتجين بـ .add()، ونطبع calculateTotal(cart).', en:'Create List<Product> cart = [], add two products with .add(), and print calculateTotal(cart).'},
+  ]
+},
+{ section:'wrap', kind:'code',
+  eyebrow:{ar:'Slide 22 · الكود الكامل', en:'Slide 22 · Full Reference Code'},
+  title:{ar:'Store Brain — الكود المرجعي', en:'Store Brain — Reference Code'},
+  note:{ar:'ده مش تمرين — ده الكود المرجعي بعد ما نبنيه مع بعض في الـ Guided Build. تمرين الطالب المستقل هيبقى في ملف Topic Exercises منفصل.', en:'This is not an exercise — it is the reference code after we build it together in the Guided Build. The independent student exercise lives in a separate Topic Exercises file.'},
+  fname:'store_brain.dart',
+  code:"class Product {\n  String name;\n  double price;\n  String category;\n  int quantity;\n\n  Product({\n    required this.name,\n    required this.price,\n    required this.category,\n    required this.quantity,\n  });\n\n  void printDetails() {\n    print('$name | $category | $price EGP | Qty: $quantity');\n  }\n\n  void setPrice(double newPrice) {\n    if (newPrice < 0) {\n      print('Cannot set a negative price for $name. Price stays $price EGP.');\n    } else {\n      price = newPrice;\n      print('$name price updated to $price EGP');\n    }\n  }\n}\n\nvoid printAllProducts(List<Product> productList) {\n  for (var product in productList) {\n    product.printDetails();\n  }\n}\n\ndouble calculateTotal(List<Product> productList) {\n  double total = 0;\n  for (var product in productList) {\n    total += product.price * product.quantity;\n  }\n  return total;\n}\n\nList<Product> searchByName(List<Product> productList, String keyword) {\n  List<Product> results = [];\n  for (var product in productList) {\n    if (product.name.toLowerCase().contains(keyword.toLowerCase())) {\n      results.add(product);\n    }\n  }\n  return results;\n}\n\nList<Product> filterByCategory(List<Product> productList, String category) {\n  List<Product> results = [];\n  for (var product in productList) {\n    if (product.category == category) {\n      results.add(product);\n    }\n  }\n  return results;\n}\n\nvoid main() {\n  List<Product> products = [\n    Product(name: 'Wireless Mouse', price: 250, category: 'Electronics', quantity: 40),\n    Product(name: 'Mechanical Keyboard', price: 950, category: 'Electronics', quantity: 15),\n    Product(name: 'Cotton T-Shirt', price: 180, category: 'Clothing', quantity: 60),\n    Product(name: 'Leather Wallet', price: 320, category: 'Accessories', quantity: 25),\n    Product(name: 'Running Shoes', price: 750, category: 'Clothing', quantity: 10),\n    Product(name: 'Desk Lamp', price: 220, category: 'Home', quantity: 30),\n  ];\n\n  printAllProducts(products);\n\n  double total = calculateTotal(products);\n  print('Store total value: $total EGP');\n\n  List<Product> searchResults = searchByName(products, 'shirt');\n  printAllProducts(searchResults);\n\n  List<Product> electronics = filterByCategory(products, 'Electronics');\n  printAllProducts(electronics);\n\n  Map<String, String> categoryIcon = {\n    'Electronics': '🔌',\n    'Clothing': '👕',\n    'Accessories': '👜',\n    'Home': '🏠',\n  };\n  for (var entry in categoryIcon.entries) {\n    print('${entry.key} ${entry.value}');\n  }\n\n  List<Product> cart = [];\n  cart.add(products[0]);\n  cart.add(products[2]);\n  print('Cart total: ${calculateTotal(cart)} EGP');\n}"
+}
+);
+
+
+/* ---------- DEBUGGING PRACTICE (Slide 23) ---------- */
+push(SLIDES,
+{ section:'wrap', kind:'divider', num:'23',
+  eyebrow:{ar:'Slide 23', en:'Slide 23'},
+  title:{ar:'Debugging Practice: لقّط الغلط', en:'Debugging Practice: Spot the Bug'},
+  lead:{ar:'كل الكودات دي فيها غلطة واحدة مقصودة. اقرأ، توقع الغلط، وجرّب تصلحه بنفسك قبل ما تشغّله. تنبيه: بعض الأكواد فيها Infinite Loop مقصود — لو شغّلتها قبل ما تصلحها هتفضل شغالة من غير ما توقف؛ جهّز نفسك توقفها (Ctrl+C في الـ Terminal، أو Stop في DartPad/VS Code) أو الأفضل صلّح الغلط الأول.', en:'Every snippet here has exactly one intentional bug. Read it, predict the bug, and try to fix it yourself before running it. Warning: some snippets contain an intentional infinite loop — running them unfixed will hang forever; be ready to stop it (Ctrl+C in the terminal, or Stop in DartPad/VS Code), or better, fix the bug first.'},
+  topics:['x7 snippets','no solutions']
+}
+);
+push(SLIDES,
+{ section:'wrap', kind:'debug', infinite:true,
+  eyebrow:{ar:'Snippet 1', en:'Snippet 1'},
+  title:{ar:'Infinite Loop', en:'Infinite Loop'},
+  fname:'snippet1.dart',
+  code:"int i = 0;\nwhile (i < 5) {\n  print('Value: $i');\n}",
+  prompt:{ar:'قول الغلط إيه، قول الناتج المتوقع (وقت الكتابة؟ وقت التشغيل؟ ولا ناتج غلط بصمت؟)، وصلّحه.', en:'Say what the bug is, say the expected outcome (compile-time, runtime, or silent wrong output?), and fix it.'}
+},
+{ section:'wrap', kind:'debug',
+  eyebrow:{ar:'Snippet 2', en:'Snippet 2'},
+  title:{ar:'Off-by-one', en:'Off-by-one'},
+  fname:'snippet2.dart',
+  code:"List<String> items = ['A', 'B', 'C'];\nfor (int i = 0; i <= items.length; i++) {\n  print(items[i]);\n}",
+  prompt:{ar:'قول الغلط إيه، قول الناتج المتوقع، وصلّحه.', en:'Say what the bug is, say the expected outcome, and fix it.'}
+},
+{ section:'wrap', kind:'debug',
+  eyebrow:{ar:'Snippet 3', en:'Snippet 3'},
+  title:{ar:'void استخدمت كأنها بترجع قيمة', en:'void Used as if It Returns a Value'},
+  fname:'snippet3.dart',
+  code:"void calculateTotal(List<double> prices) {\n  double total = 0;\n  for (var p in prices) {\n    total += p;\n  }\n  return total;\n}\n\nvoid main() {\n  double total = calculateTotal([100, 200]);\n  print(total);\n}",
+  prompt:{ar:'قول الغلط إيه، قول الناتج المتوقع، وصلّحه.', en:'Say what the bug is, say the expected outcome, and fix it.'}
+},
+{ section:'wrap', kind:'debug',
+  eyebrow:{ar:'Snippet 4', en:'Snippet 4'},
+  title:{ar:'Named parameter ناقص', en:'Missing Named Parameter'},
+  fname:'snippet4.dart',
+  code:"void addProduct({required String name, required double price}) {\n  print('$name - $price');\n}\n\nvoid main() {\n  addProduct(name: 'Mouse');\n}",
+  prompt:{ar:'قول الغلط إيه، قول الناتج المتوقع، وصلّحه.', en:'Say what the bug is, say the expected outcome, and fix it.'}
+},
+{ section:'wrap', kind:'debug',
+  eyebrow:{ar:'Snippet 5', en:'Snippet 5'},
+  title:{ar:'List<dynamic> غير مقصودة', en:'Unintentional List<dynamic>'},
+  fname:'snippet5.dart',
+  code:"var cart = ['Mouse', 250, 'Keyboard'];\nfor (var item in cart) {\n  print(item.toUpperCase());\n}",
+  prompt:{ar:'قول الغلط إيه، قول الناتج المتوقع، وصلّحه.', en:'Say what the bug is, say the expected outcome, and fix it.'}
+},
+{ section:'wrap', kind:'debug',
+  eyebrow:{ar:'Snippet 6', en:'Snippet 6'},
+  title:{ar:'Map key typo', en:'Map Key Typo'},
+  fname:'snippet6.dart',
+  code:"Map<String, double> priceList = {'mouse': 250, 'keyboard': 950};\nprint(priceList['Mouse']);",
+  prompt:{ar:'قول الغلط إيه، قول الناتج المتوقع، وصلّحه.', en:'Say what the bug is, say the expected outcome, and fix it.'}
+},
+{ section:'wrap', kind:'debug',
+  eyebrow:{ar:'Snippet 7', en:'Snippet 7'},
+  title:{ar:'ترتيب Constructor', en:'Constructor Argument Order'},
+  body:{ar:'ملحوظة: النسخة دي من Product بتستخدم Positional constructor (مش named required) — عشان نوضح ليه Named Parameters أهم لما يكون فيه أكتر من قيمة من نفس النوع.', en:'Note: this version of Product uses a positional constructor (not named required) — to show exactly why named parameters matter when several values share a type.'},
+  fname:'snippet7.dart',
+  code:"class Product {\n  Product(this.name, this.price, this.category, this.quantity);\n  String name;\n  double price;\n  String category;\n  int quantity;\n}\n\nvoid main() {\n  // meant to send name, price, category, quantity — but got the order wrong\n  Product p = Product('Electronics', 250, 'Mouse', 40);\n  print(p.name);\n}",
+  prompt:{ar:'قول الغلط إيه، قول الناتج المتوقع، وصلّحه.', en:'Say what the bug is, say the expected outcome, and fix it.'}
+}
+);
+
+
+/* ---------- HOMEWORK / CHECKLIST / SUMMARY / GLOSSARY / REFS ---------- */
+push(SLIDES,
+{ section:'wrap', kind:'homework',
+  eyebrow:{ar:'Slide 24', en:'Slide 24'},
+  title:{ar:'Cumulative Homework', en:'Cumulative Homework'},
+  lead:{ar:'الواجب مبني على Store Brain اللي بنيناه النهاردة + بيرجع لـ Session 1.', en:'The homework builds on today\u2019s Store Brain, and also reaches back to Session 1.'},
+  tasks:[
+    {ar:'اعمل Product list جديدة فيها 5 منتجات على الأقل (مختلفة عن أمثلة السيشن).', en:'Create a new Product list with at least 5 products (different from today\u2019s examples).'},
+    {ar:'اكتب Function cartTotalCalculator(List<Product> cart) بترجع الإجمالي — من الصفر بنفسك من غير نسخ.', en:'Write cartTotalCalculator(List<Product> cart) returning the total — written from scratch, not copied.'},
+    {ar:'اكتب Function بحث بالاسم searchProduct(List<Product> products, String keyword) — واستخدم جواها if/else أو switch عشان تطبع رسالة مختلفة (مفيش نتائج / نتيجة واحدة / أكتر من نتيجة).', en:'Write a search function searchProduct(List<Product> products, String keyword) using if/else or switch to print a different message for no results / one result / multiple results.'},
+    {ar:'جهّز 3 Objects بأسعار فيها قيمة سالبة واحدة على الأقل، واستخدم setPrice() عليهم — تأكد إن الرسالة التحذيرية بتظهر صح.', en:'Prepare 3 objects with at least one negative price, and call setPrice() on them — confirm the warning message appears correctly.'},
+    {ar:'اكتب تعليق فوق كل Function: "دي بتساعد في إيه جوه تطبيق الـ E-commerce بتاعنا؟"', en:'Write a comment above every function answering: "how does this help inside our e-commerce app?"'},
+  ]
+},
+{ section:'wrap', kind:'checklist',
+  eyebrow:{ar:'Slide 25', en:'Slide 25'},
+  title:{ar:'Before Next Session Checklist', en:'Before Next Session Checklist'},
+  lead:{ar:'قبل Session 3 (OOP Part 2 + Null Safety + Exceptions + Async)، اتأكد إنك:', en:'Before Session 3 (OOP Part 2 + Null Safety + Exceptions + Async), make sure you:'},
+  items:[
+    {ar:'كتبت وشغّلت الواجب كامل وشفت الناتج بعينك (مش بس قريته).', en:'Wrote and ran the full homework and saw the output yourself (not just read it).'},
+    {ar:'تقدر تفرّق بسرعة بين void function و function بترجع قيمة.', en:'Can quickly tell a void function apart from a value-returning function.'},
+    {ar:'تقدر تكتب class بسيطة بـ Constructor named parameters من غير ما تفتح السلايدز.', en:'Can write a simple class with a named-parameter constructor without opening the slides.'},
+    {ar:'فاهم ليه استخدمنا print() للتحقق دلوقتي، مش throw (هنعرف السبب الكامل Session 3).', en:'Understand why we used print() for validation now instead of throw (full reason in Session 3).'},
+    {ar:'عندك سؤال أو حاجة مش واضحة؟ اكتبها وهنبدأ بيها في الـ Recap الجاي.', en:'Have a question or something unclear? Write it down — we start next session\u2019s recap with it.'},
+  ]
+},
+{ section:'wrap', kind:'summary',
+  eyebrow:{ar:'Slide 26', en:'Slide 26'},
+  title:{ar:'Summary — النهاردة اتعلمنا', en:'Summary — What We Learned Today'},
+  groups:[
+    {key:'loops', t:{ar:'Loops', en:'Loops'}, d:{ar:'for, while, do-while, for-in, break, continue — كلها طرق نمنع بيها تكرار الكود.', en:'for, while, do-while, for-in, break, continue — all ways to avoid repeating code.'}},
+    {key:'functions', t:{ar:'Functions', en:'Functions'}, d:{ar:'void مقابل return، positional مقابل named parameters، required.', en:'void vs return, positional vs named parameters, required.'}},
+    {key:'collections', t:{ar:'Collections', en:'Collections'}, d:{ar:'List (ترتيب + index) و Map (Key → Value، وصول مباشر).', en:'List (order + index) and Map (Key → Value, direct access).'}},
+    {key:'oop', t:{ar:'OOP Part 1', en:'OOP Part 1'}, d:{ar:'class و object، Fields، Constructor بـ named parameters، Methods، ومبدأ بسيط لـ Encapsulation.', en:'class and object, fields, a named-parameter constructor, methods, and basic encapsulation.'}},
+  ],
+  note:{ar:'بنيت أول نسخة من Store Brain — البرنامج ده هو نفسه هيتحول تدريجيًا لتطبيق Flutter كامل بداية من Session 4. Session الجاية: Inheritance, Null Safety, Exceptions, و Async.', en:'You built the first version of Store Brain — this exact program gradually becomes a full Flutter app starting Session 4. Next session: Inheritance, Null Safety, Exceptions, and Async.'}
+}
+);
+
+push(SLIDES,
+{ section:'wrap', kind:'glossary',
+  eyebrow:{ar:'Slide 27 · مرجع سريع 1/2', en:'Slide 27 · Quick Reference 1/2'},
+  title:{ar:'Vocabulary — Loops & Functions', en:'Vocabulary — Loops & Functions'},
+  terms:[
+    {term:'for loop', def:{ar:'تكرار كود عدد مرات معروف بشرط وخطوة محددين', en:'Repeats code a known number of times with a set condition and step'}, url:'https://dart.dev/language/loops'},
+    {term:'while / do-while', def:{ar:'تكرار كود لحد ما شرط يبقى غلط', en:'Repeats code until a condition becomes false'}, url:'https://dart.dev/language/loops'},
+    {term:'for-in', def:{ar:'تكرار على عناصر Collection من غير index', en:'Iterates a collection\u2019s elements with no index'}, url:'https://dart.dev/language/loops'},
+    {term:'break', def:{ar:'يوقف الـ Loop بالكامل فورًا', en:'Stops the loop completely, immediately'}, url:'https://dart.dev/language/loops'},
+    {term:'continue', def:{ar:'يتخطى العنصر الحالي ويكمل للي بعده', en:'Skips the current item and continues to the next'}, url:'https://dart.dev/language/loops'},
+    {term:'Function', def:{ar:'كتلة كود بإسم تقدر تناديها بدل ما تكررها', en:'A named code block you call instead of repeating'}, url:'https://dart.dev/language/functions'},
+    {term:'void', def:{ar:'Function من غير قيمة ترجعها', en:'A function with no return value'}, url:'https://dart.dev/language/functions'},
+    {term:'return', def:{ar:'يرجّع قيمة من الـ Function ويقفلها', en:'Hands back a value and closes the function'}, url:'https://dart.dev/language/functions'},
+    {term:'Parameter', def:{ar:'الاسم المعرّف جوه تعريف الـ Function', en:'The name defined inside the function signature'}, url:'https://dart.dev/language/functions'},
+    {term:'Argument', def:{ar:'القيمة الحقيقية المبعوتة عند النداء', en:'The real value sent at the call site'}, url:'https://dart.dev/language/functions'},
+    {term:'Positional parameter', def:{ar:'الترتيب هو اللي بيحدد القيمة لمين', en:'Order decides which value goes where'}, url:'https://dart.dev/language/functions#positional-parameters'},
+    {term:'Named parameter', def:{ar:'تحديد القيمة بالاسم بدل الترتيب', en:'Values are set by name instead of order'}, url:'https://dart.dev/language/functions#named-parameters'},
+    {term:'required', def:{ar:'يخلي named parameter إجباري', en:'Makes a named parameter mandatory'}, url:'https://dart.dev/language/functions#named-parameters'},
+  ]
+},
+{ section:'wrap', kind:'glossary',
+  eyebrow:{ar:'Slide 27 · مرجع سريع 2/2', en:'Slide 27 · Quick Reference 2/2'},
+  title:{ar:'Vocabulary — Collections & OOP', en:'Vocabulary — Collections & OOP'},
+  terms:[
+    {term:'List', def:{ar:'قائمة مرتبة من القيم بـ index', en:'An ordered list of values, by index'}, url:'https://dart.dev/language/collections#lists'},
+    {term:'Map', def:{ar:'مجموعة أزواج Key → Value', en:'A set of Key → Value pairs'}, url:'https://dart.dev/language/collections#maps'},
+    {term:'List<dynamic>', def:{ar:'List بدون نوع محدد — خطر لأنها بتقبل أي نوع', en:'An untyped List — risky, accepts any type'}, url:'https://dart.dev/language/collections'},
+    {term:'class', def:{ar:'القالب أو التصميم العام لبيانات وسلوك متكرر', en:'The blueprint for recurring data and behavior'}, url:'https://dart.dev/language/classes'},
+    {term:'object', def:{ar:'نسخة حقيقية اتعملت من Class', en:'A real instance created from a Class'}, url:'https://dart.dev/language/classes'},
+    {term:'field / property', def:{ar:'متغير جوه الـ Class بيمثّل بيانات الـ Object', en:'A variable inside a Class representing object data'}, url:'https://dart.dev/language/classes#instance-variables'},
+    {term:'constructor', def:{ar:'Function خاصة بتتنفذ تلقائيًا عند إنشاء Object جديد', en:'A special function that runs automatically on object creation'}, url:'https://dart.dev/language/constructors'},
+    {term:'method', def:{ar:'Function جوه Class مرتبطة بـ Object معين', en:'A function inside a Class tied to a specific object'}, url:'https://dart.dev/language/classes#methods'},
+    {term:'encapsulation', def:{ar:'حماية البيانات من قيم غير منطقية عبر Methods مخصصة', en:'Protecting data from invalid values via dedicated methods'}, url:'https://dart.dev/language/classes'},
+  ]
+},
+{ section:'wrap', kind:'refs',
+  eyebrow:{ar:'Slide 28', en:'Slide 28'},
+  title:{ar:'References / Resources', en:'References / Resources'},
+  links:[
+    {label:'Dart Language Tour — Loops', url:'https://dart.dev/language/loops'},
+    {label:'Dart Language Tour — Functions', url:'https://dart.dev/language/functions'},
+    {label:'Dart Language Tour — Collections', url:'https://dart.dev/language/collections'},
+    {label:'Dart Language Tour — Classes', url:'https://dart.dev/language/classes'},
+    {label:'Dart Language Tour — Constructors', url:'https://dart.dev/language/constructors'},
+  ],
+  note:{ar:'مرجع ثانوي/قديم: Flutter for Beginners PDF — استخدمناه كمرجع تاريخي بس؛ الـ syntax والأمثلة هنا محدّثة على أحدث Dart style، فمتتبعش الأمثلة القديمة في الـ PDF لو اختلفت مع اللي هنا. ولو أي مفهوم اتغيّر في نسخة أحدث من Dart، ارجع دايمًا للروابط الرسمية فوق قبل ما تعتمد على أي مصدر قديم.', en:'Secondary/older reference: the Flutter for Beginners PDF \u2014 used only as historical context; the syntax and examples here follow the latest Dart style, so do not follow the PDF older examples where they conflict with this guide. And if any concept here changes in a newer Dart version, always check the official links above before relying on an older source.'}
+}
+);
+
+
+document.addEventListener('DOMContentLoaded', boot);
+</script>
+</body>
+</html>
